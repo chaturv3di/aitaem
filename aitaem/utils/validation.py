@@ -2,31 +2,58 @@
 aitaem.utils.validation - Spec validation utilities
 
 Two-tier validation:
-1. Structural: required fields, enum values, URI format, non-empty strings, list constraints
-2. SQL syntax: numerator, denominator, where clauses via sqlglot
+1. Structural: the spec dict against its packaged JSON Schema (``aitaem.specs.spec_schema``)
+2. Semantic: SQL syntax and aggregate calls via sqlglot, unique value names, wildcard columns
+   distinct from the join keys
 """
 
 from __future__ import annotations
 
+import functools
 import logging
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
+from dataclasses import field as _dc_field
+from typing import Any
+
+from jsonschema import Draft202012Validator
+from jsonschema import ValidationError as SchemaError
+from jsonschema.exceptions import best_match
+
+from aitaem.specs.schema import SpecType, spec_schema
 
 logger = logging.getLogger(__name__)
 
-_SPEC_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_Path = tuple[str | int, ...]
 
-METRIC_FORMAT_VALUES: frozenset[str] = frozenset({"percentage", "absolute", "ratio", "currency"})
-_FORMAT_CURRENCY_RE = re.compile(r"^currency:[A-Z]{3}$")
+METRIC_FORMAT_VALUES: frozenset[str] = frozenset(
+    next(
+        branch["enum"]
+        for branch in spec_schema("metric")["properties"]["format"]["anyOf"]
+        if "enum" in branch
+    )
+)
 
-
-def _is_valid_metric_format(value: str) -> bool:
-    return value in METRIC_FORMAT_VALUES or bool(_FORMAT_CURRENCY_RE.match(value))
-
-
-def _is_valid_spec_name(name: str) -> bool:
-    """Return True if name is a valid SQL identifier (letters, digits, underscores; no leading digit)."""
-    return bool(_SPEC_NAME_RE.match(name))
+# Wording of each pattern used in the schemas. tests/test_utils/test_validation.py checks that
+# every schema pattern has an entry.
+_IDENTIFIER_PATTERN = r"^[A-Za-z_][A-Za-z0-9_]*$"
+_SOURCE_PATTERN = r"^(?!://).*://"
+_PATTERN_RULES: dict[str, str] = {
+    _IDENTIFIER_PATTERN: f"is not a valid SQL identifier (must match {_IDENTIFIER_PATTERN})",
+    r"^[A-Za-z_][A-Za-z0-9_.]*$": (
+        "must be a plain column identifier (e.g. 'industry' or 'schema.table.col'), "
+        "not a SQL expression"
+    ),
+    _SOURCE_PATTERN: "must be a source URI with a scheme (e.g. 'duckdb://...')",
+    r"^currency:[A-Z]{3}$": (
+        "must be 'currency:<CODE>', where CODE is a 3-letter uppercase ISO 4217 currency code "
+        "(e.g. 'currency:USD')"
+    ),
+    r"\S": "must be a non-empty string",
+    r"^$|\S": "must be a non-empty string",
+}
+_TYPE_WORDS = {"string": "a string", "array": "a list", "object": "a mapping"}
 
 
 @dataclass
@@ -57,6 +84,186 @@ class ValidationResult:
     ``"values[i].where"`` (one per value) for leaf specs, ``"where"`` for
     wildcard specs.
     """
+    warnings: list[str] = _dc_field(default_factory=list)
+    """Keys absent from the spec's schema, at any level (e.g. ``"colum"``,
+    ``"values[0].label"``). They do not make the spec invalid; ``from_yaml`` ignores them."""
+
+
+# ── structural validation ───────────────────────────────────────────────────
+
+
+@functools.cache
+def _validator(spec_type: SpecType) -> Draft202012Validator:
+    return Draft202012Validator(spec_schema(spec_type))
+
+
+def _field(path: Sequence[str | int]) -> str:
+    """Render a path as a field name: ``("values", 0, "where")`` → ``"values[0].where"``."""
+    out = ""
+    for part in path:
+        if isinstance(part, int):
+            out += f"[{part}]"
+        else:
+            out += f".{part}" if out else str(part)
+    return out
+
+
+def _drop_nulls(value: Any) -> Any:
+    """Drop keys whose value is ``None``, at every level: a null key counts as absent."""
+    if isinstance(value, dict):
+        return {k: _drop_nulls(v) for k, v in value.items() if v is not None}
+    if isinstance(value, list):
+        return [_drop_nulls(v) for v in value]
+    return value
+
+
+def _or(words: Sequence[str]) -> str:
+    quoted = [f"'{w}'" for w in words]
+    if len(quoted) <= 2:
+        return " or ".join(quoted)
+    return ", ".join(quoted[:-1]) + f", or {quoted[-1]}"
+
+
+def _rule(err: SchemaError) -> tuple[str, str | None, bool]:
+    """Describe the rule an error broke: (phrase, suggestion, whether to show the value)."""
+    value = err.instance
+    if err.validator == "pattern":
+        if isinstance(value, str) and not value.strip():
+            return "must be a non-empty string", None, False
+        pattern = str(err.validator_value)
+        suggestion = None
+        if pattern == _IDENTIFIER_PATTERN and isinstance(value, str):
+            suggestion = f"rename to '{re.sub(r'[^A-Za-z0-9_]', '_', value.strip())}'"
+        elif pattern == _SOURCE_PATTERN:
+            suggestion = "Use format 'duckdb://path/table' or similar"
+        return _PATTERN_RULES.get(pattern, f"must match {pattern!r}"), suggestion, True
+    if err.validator == "type":
+        types = (
+            err.validator_value if isinstance(err.validator_value, list) else [err.validator_value]
+        )
+        words = [_TYPE_WORDS.get(str(t), str(t)) for t in types]
+        return "must be " + " or ".join(words), None, True
+    if err.validator == "minItems":
+        n = int(err.validator_value)
+        return f"must contain at least {n} item{'s' if n != 1 else ''}", None, False
+    if err.validator == "uniqueItems":
+        seen: list[Any] = []
+        dupes: list[Any] = []
+        for item in value:
+            if item in seen and item not in dupes:
+                dupes.append(item)
+            seen.append(item)
+        return f"has duplicate entries: {dupes}", None, False
+    if err.validator == "enum":
+        return f"must be one of {sorted(err.validator_value)}", None, True
+    return err.message, None, False
+
+
+def _message(field_name: str, phrase: str, value: Any, show_value: bool) -> str:
+    message = f"'{field_name}' {phrase}"
+    if show_value:
+        message += f"; got: {value!r}"
+    return message
+
+
+def _translate(err: SchemaError, reported: set[_Path]) -> list[tuple[_Path, ValidationError]]:
+    """Turn one jsonschema error into (path, ValidationError) pairs."""
+    path: _Path = tuple(err.absolute_path)
+    name = _field(path)
+
+    if err.validator == "required":
+        out = []
+        for key in err.validator_value:
+            key_path = (*path, key)
+            if key not in err.instance and key_path not in reported:
+                reported.add(key_path)
+                key_name = _field(key_path)
+                out.append((key_path, ValidationError(key_name, f"'{key_name}' is required")))
+        return out
+
+    if err.validator in ("oneOf", "anyOf"):
+        branches = err.validator_value
+        if not path and all(set(b) == {"required"} for b in branches):
+            # A root one-of rule over keys, e.g. exactly one of values / cross_product / where.
+            keys = [k for b in branches for k in b["required"]]
+            present = [k for k in keys if k in err.instance]
+            if present:
+                message = f"exactly one of {_or(keys)} is allowed; got: {present}"
+            else:
+                message = f"exactly one of {_or(keys)} is required"
+            return [(path, ValidationError(present[0] if present else keys[0], message))]
+        # A key's own alternatives: drop the branches whose type does not apply.
+        context = [
+            e for e in err.context if not (e.validator == "type" and tuple(e.absolute_path) == path)
+        ]
+        if not context:
+            words = [_TYPE_WORDS.get(b.get("type", ""), b.get("type", "")) for b in branches]
+            phrase = "must be " + " or ".join(w for w in words if w)
+            return [(path, ValidationError(name, _message(name, phrase, err.instance, True)))]
+        if all(tuple(e.absolute_path) == path for e in context):
+            rules = [_rule(e) for e in context]
+            phrase = ", or ".join(r[0] for r in rules)
+            suggestion = next((r[1] for r in rules if r[1]), None)
+            show = any(r[2] for r in rules)
+            message = _message(name, phrase, err.instance, show)
+            return [(path, ValidationError(name, message, suggestion))]
+        best = best_match(context)
+        return _translate(best, reported) if best is not None else []
+
+    phrase, suggestion, show = _rule(err)
+    return [(path, ValidationError(name, _message(name, phrase, err.instance, show), suggestion))]
+
+
+def _structural_errors(spec_type: SpecType, spec_dict: dict) -> list[tuple[_Path, ValidationError]]:
+    reported: set[_Path] = set()
+    out: list[tuple[_Path, ValidationError]] = []
+    for err in _validator(spec_type).iter_errors(spec_dict):
+        out.extend(_translate(err, reported))
+    return out
+
+
+def _unknown_keys(instance: Any, schema: dict[str, Any], path: _Path = ()) -> list[str]:
+    """Keys of ``instance`` absent from ``schema``'s ``properties``, at every level."""
+    out: list[str] = []
+    if isinstance(instance, dict) and "properties" in schema:
+        properties = schema["properties"]
+        for key, value in instance.items():
+            key_path = (*path, str(key))
+            if key in properties:
+                out.extend(_unknown_keys(value, properties[key], key_path))
+            else:
+                out.append(_field(key_path))
+    elif isinstance(instance, list) and isinstance(schema.get("items"), dict):
+        for i, item in enumerate(instance):
+            out.extend(_unknown_keys(item, schema["items"], (*path, i)))
+    return out
+
+
+class _Checked:
+    """The result of the structural step: which fields passed it."""
+
+    def __init__(self, spec_type: SpecType, raw: dict) -> None:
+        self.spec = _drop_nulls(raw)
+        structural = _structural_errors(spec_type, self.spec)
+        self.errors = [e for _, e in structural]
+        self._failed = [p for p, _ in structural if p]
+        self.warnings = _unknown_keys(raw, _validator(spec_type).schema)
+
+    def passed(self, *path: str | int) -> bool:
+        """True if no structural error lies at, under, or above ``path`` (root rules aside)."""
+        return not any(p[: len(path)] == path or path[: len(p)] == p for p in self._failed)
+
+    def result(self, referenced_columns: dict[str, list[str]] | None) -> ValidationResult:
+        valid = not self.errors
+        return ValidationResult(
+            valid=valid,
+            errors=self.errors,
+            referenced_columns=referenced_columns if valid else None,
+            warnings=self.warnings,
+        )
+
+
+# ── semantic validation ─────────────────────────────────────────────────────
 
 
 def _validate_sql_expression(
@@ -129,212 +336,82 @@ def _contains_aggregate_call(expr: str) -> bool:
     return any(isinstance(node, exp.AggFunc) for node in tree.walk())
 
 
-def _validate_uri(value: str, field: str) -> ValidationError | None:
-    """Validate that value is a URI with a scheme (scheme://...)."""
-    if "://" not in value:
-        return ValidationError(
-            field=field,
-            message="Invalid source URI: must include scheme (e.g., 'duckdb://...')",
-            suggestion="Use format 'duckdb://path/table' or similar",
-        )
-    scheme = value.split("://")[0]
-    if not scheme:
-        return ValidationError(
-            field=field,
-            message="Invalid source URI: scheme must be non-empty",
-            suggestion="Use format 'duckdb://path/table' or similar",
-        )
-    return None
+_AGGREGATE_SUGGESTIONS = {
+    "numerator": "Wrap the column in an aggregate, e.g. 'SUM(revenue)' or 'COUNT(*)'",
+    "denominator": "Wrap the column in an aggregate, e.g. 'SUM(impressions)'",
+}
+
+
+def _check_values(checked: _Checked, item_type: str) -> None:
+    """Semantic checks of a ``values`` list: unique names, SQL syntax of each ``where``."""
+    values = checked.spec.get("values")
+    if not isinstance(values, list):
+        return
+    seen_names: set[str] = set()
+    for i, value in enumerate(values):
+        if not isinstance(value, dict):
+            continue
+        item_name = value.get("name")
+        if isinstance(item_name, str) and checked.passed("values", i, "name"):
+            if item_name in seen_names:
+                checked.errors.append(
+                    ValidationError(
+                        field="values",
+                        message=f"Duplicate {item_type} value name: '{item_name}'",
+                    )
+                )
+            seen_names.add(item_name)
+        where = value.get("where")
+        if isinstance(where, str) and checked.passed("values", i, "where"):
+            sql_error = _validate_sql_expression(where, f"values[{i}].where", context="where")
+            if sql_error:
+                checked.errors.append(sql_error)
+
+
+def _values_columns(values: list) -> dict[str, list[str]]:
+    return {
+        f"values[{i}].where": _extract_columns_from_sql(value["where"], context="where")
+        for i, value in enumerate(values)
+    }
+
+
+# ── public validators ───────────────────────────────────────────────────────
 
 
 def validate_metric_spec(spec_dict: dict) -> ValidationResult:
     """Validate a metric spec dict. Returns ValidationResult with all errors found."""
-    errors: list[ValidationError] = []
+    checked = _Checked("metric", spec_dict)
+    spec = checked.spec
 
-    name = spec_dict.get("name")
-    if not name or not isinstance(name, str) or not name.strip():
-        errors.append(
-            ValidationError(
-                field="name", message="'name' is required and must be a non-empty string"
-            )
-        )
-    elif not _is_valid_spec_name(name.strip()):
-        errors.append(
-            ValidationError(
-                field="name",
-                message=f"name '{name}' is not a valid SQL identifier "
-                f"(must match ^[A-Za-z_][A-Za-z0-9_]*$)",
-                suggestion=f"rename to '{re.sub(r'[^A-Za-z0-9_]', '_', name.strip())}'",
-            )
-        )
-
-    source = spec_dict.get("source")
-    if not source or not isinstance(source, str) or not source.strip():
-        errors.append(
-            ValidationError(
-                field="source", message="'source' is required and must be a non-empty string"
-            )
-        )
-    else:
-        uri_error = _validate_uri(source, "source")
-        if uri_error:
-            errors.append(uri_error)
-
-    numerator = spec_dict.get("numerator")
-    if not numerator or not isinstance(numerator, str) or not numerator.strip():
-        errors.append(
-            ValidationError(
-                field="numerator", message="'numerator' must be a non-empty SQL expression"
-            )
-        )
-    else:
-        sql_error = _validate_sql_expression(numerator, "numerator", context="select")
-        if sql_error:
-            errors.append(sql_error)
-        elif not _contains_aggregate_call(numerator):
-            errors.append(
-                ValidationError(
-                    field="numerator",
-                    message="'numerator' must contain an aggregate function (SUM, AVG, COUNT, MIN, MAX)",
-                    suggestion="Wrap the column in an aggregate, e.g. 'SUM(revenue)' or 'COUNT(*)'",
-                )
-            )
-
-    timestamp_col = spec_dict.get("timestamp_col")
-    if not timestamp_col or not isinstance(timestamp_col, str) or not timestamp_col.strip():
-        errors.append(
-            ValidationError(
-                field="timestamp_col",
-                message="'timestamp_col' is required and must be a non-empty string",
-                suggestion="Add the date/timestamp column name used for time filtering, e.g. 'timestamp_col: created_at'",
-            )
-        )
-
-    denominator = spec_dict.get("denominator")
-    if denominator:
-        if not isinstance(denominator, str) or not denominator.strip():
-            errors.append(
-                ValidationError(
-                    field="denominator", message="'denominator' must be a non-empty SQL expression"
-                )
-            )
-        else:
-            sql_error = _validate_sql_expression(denominator, "denominator", context="select")
-            if sql_error:
-                errors.append(sql_error)
-            elif not _contains_aggregate_call(denominator):
-                errors.append(
-                    ValidationError(
-                        field="denominator",
-                        message="'denominator' must contain an aggregate function (SUM, AVG, COUNT, MIN, MAX)",
-                        suggestion="Wrap the column in an aggregate, e.g. 'SUM(impressions)'",
-                    )
-                )
-
-    fmt = spec_dict.get("format")
-    if fmt is not None:
-        if not isinstance(fmt, str) or not _is_valid_metric_format(fmt):
-            errors.append(
-                ValidationError(
-                    field="format",
-                    message=(
-                        f"Invalid format '{fmt}'. Must be one of "
-                        f"{sorted(METRIC_FORMAT_VALUES)} or 'currency:<CODE>' where CODE is "
-                        "a 3-letter uppercase ISO 4217 currency code (e.g. 'currency:USD')."
-                    ),
-                )
-            )
-
-    entities = spec_dict.get("entities")
-    if entities is not None:
-        if not isinstance(entities, list) or len(entities) == 0:
-            errors.append(
-                ValidationError(
-                    field="entities",
-                    message="'entities' must be a non-empty list of column name strings",
-                )
-            )
-        else:
-            for i, entry in enumerate(entities):
-                if not isinstance(entry, str) or not entry.strip():
-                    errors.append(
-                        ValidationError(
-                            field=f"entities[{i}]",
-                            message=f"'entities' entry at index {i} must be a non-empty string",
-                        )
-                    )
-
-    referenced_columns: dict[str, list[str]] | None = None
-    if not errors:
-        col_map: dict[str, list[str]] = {}
-        assert isinstance(numerator, str)
-        assert isinstance(timestamp_col, str)
-        col_map["numerator"] = _extract_columns_from_sql(numerator, context="select")
-        if denominator:
-            col_map["denominator"] = _extract_columns_from_sql(denominator, context="select")
-        col_map["timestamp_col"] = [timestamp_col.strip()]
-        if entities:
-            col_map["entities"] = [e.strip() for e in entities if isinstance(e, str) and e.strip()]
-        referenced_columns = col_map
-
-    return ValidationResult(
-        valid=len(errors) == 0, errors=errors, referenced_columns=referenced_columns
-    )
-
-
-def _validate_values_list(values: list, item_type: str, errors: list[ValidationError]) -> None:
-    """Validate a list of value dicts (for slice/segment). Appends errors in-place."""
-    seen_names: set[str] = set()
-    for i, value in enumerate(values):
-        if not isinstance(value, dict):
-            errors.append(
-                ValidationError(
-                    field=f"values[{i}]",
-                    message=f"{item_type} value at index {i} must be a dict",
-                )
-            )
+    for key in ("numerator", "denominator"):
+        expr = spec.get(key)
+        if not (isinstance(expr, str) and expr.strip() and checked.passed(key)):
             continue
-
-        item_name = value.get("name")
-        if not item_name or not isinstance(item_name, str) or not item_name.strip():
-            errors.append(
+        sql_error = _validate_sql_expression(expr, key, context="select")
+        if sql_error:
+            checked.errors.append(sql_error)
+        elif not _contains_aggregate_call(expr):
+            checked.errors.append(
                 ValidationError(
-                    field=f"values[{i}].name",
-                    message=f"{item_type} value at index {i} is missing required field 'name'",
+                    field=key,
+                    message=f"'{key}' must contain an aggregate function "
+                    "(SUM, AVG, COUNT, MIN, MAX)",
+                    suggestion=_AGGREGATE_SUGGESTIONS[key],
                 )
             )
-        else:
-            if item_name in seen_names:
-                errors.append(
-                    ValidationError(
-                        field="values",
-                        message=f"Duplicate {item_type.lower()} value name: '{item_name}'",
-                    )
-                )
-            seen_names.add(item_name)
 
-        where = value.get("where")
-        if not where or not isinstance(where, str) or not where.strip():
-            name_str = item_name if item_name else f"index {i}"
-            errors.append(
-                ValidationError(
-                    field=f"values[{i}].where",
-                    message=f"{item_type} value '{name_str}' is missing required field 'where'",
-                )
-            )
-        else:
-            sql_error = _validate_sql_expression(where, f"values[{i}].where", context="where")
-            if sql_error:
-                errors.append(sql_error)
+    if checked.errors:
+        return checked.result(None)
 
-
-def _is_valid_column_identifier(value: str) -> bool:
-    """Return True if value is a simple or dot-qualified SQL column identifier.
-
-    Accepts: ``industry``, ``user_id``, ``public.orders.country``
-    Rejects: SQL expressions containing spaces, operators, quotes, or parentheses.
-    """
-    return bool(re.match(r"^[A-Za-z_][A-Za-z0-9_.]*$", value))
+    col_map: dict[str, list[str]] = {
+        "numerator": _extract_columns_from_sql(spec["numerator"], context="select")
+    }
+    if spec.get("denominator"):
+        col_map["denominator"] = _extract_columns_from_sql(spec["denominator"], context="select")
+    col_map["timestamp_col"] = [spec["timestamp_col"].strip()]
+    if spec.get("entities"):
+        col_map["entities"] = [e.strip() for e in spec["entities"]]
+    return checked.result(col_map)
 
 
 def validate_slice_spec(spec_dict: dict) -> ValidationResult:
@@ -347,315 +424,56 @@ def validate_slice_spec(spec_dict: dict) -> ValidationResult:
 
     Exactly one of the three must be present.
     """
-    errors: list[ValidationError] = []
+    checked = _Checked("slice", spec_dict)
+    _check_values(checked, "slice")
 
-    name = spec_dict.get("name")
-    if not name or not isinstance(name, str) or not name.strip():
-        errors.append(
-            ValidationError(
-                field="name", message="'name' is required and must be a non-empty string"
-            )
-        )
-    elif not _is_valid_spec_name(name.strip()):
-        errors.append(
-            ValidationError(
-                field="name",
-                message=f"name '{name}' is not a valid SQL identifier "
-                f"(must match ^[A-Za-z_][A-Za-z0-9_]*$)",
-                suggestion=f"rename to '{re.sub(r'[^A-Za-z0-9_]', '_', name.strip())}'",
-            )
-        )
+    if checked.errors:
+        return checked.result(None)
 
-    values = spec_dict.get("values")
-    cross_product = spec_dict.get("cross_product")
-    where = spec_dict.get("where")
-
-    present = [
-        k
-        for k, v in [("values", values), ("cross_product", cross_product), ("where", where)]
-        if v is not None
-    ]
-
-    if len(present) > 1:
-        errors.append(
-            ValidationError(
-                field=present[0],
-                message=(
-                    f"SliceSpec must have exactly one of 'values', 'cross_product', or 'where', "
-                    f"but got: {present}"
-                ),
-            )
-        )
-    elif values is not None:
-        # Leaf spec: validate values list
-        if not isinstance(values, list) or len(values) == 0:
-            errors.append(
-                ValidationError(
-                    field="values", message="'values' must contain at least one slice value"
-                )
-            )
-        else:
-            _validate_values_list(values, "Slice", errors)
-    elif cross_product is not None:
-        # Composite spec: validate cross_product list
-        if not isinstance(cross_product, list) or len(cross_product) < 2:
-            errors.append(
-                ValidationError(
-                    field="cross_product",
-                    message="'cross_product' must be a list of at least 2 slice spec names",
-                )
-            )
-        else:
-            seen: set[str] = set()
-            for item in cross_product:
-                if not isinstance(item, str) or not item.strip():
-                    errors.append(
-                        ValidationError(
-                            field="cross_product",
-                            message="Each entry in 'cross_product' must be a non-empty string",
-                        )
-                    )
-                elif item in seen:
-                    errors.append(
-                        ValidationError(
-                            field="cross_product",
-                            message=f"Duplicate name in 'cross_product': '{item}'",
-                        )
-                    )
-                else:
-                    seen.add(item)
-    elif where is not None:
-        # Wildcard spec: validate bare column identifier
-        if not isinstance(where, str) or not where.strip():
-            errors.append(
-                ValidationError(
-                    field="where",
-                    message="'where' must be a non-empty column name string",
-                )
-            )
-        elif not _is_valid_column_identifier(where.strip()):
-            errors.append(
-                ValidationError(
-                    field="where",
-                    message=(
-                        f"'where' must be a plain column identifier (e.g. 'industry' or "
-                        f"'schema.table.col'), not a SQL expression; got: '{where}'"
-                    ),
-                    suggestion="Use 'where: column_name' for wildcard slices",
-                )
-            )
-    else:
-        errors.append(
-            ValidationError(
-                field="values",
-                message="SliceSpec must have exactly one of 'values', 'cross_product', or 'where'",
-            )
-        )
-
-    referenced_columns: dict[str, list[str]] | None = None
-    if not errors:
-        col_map: dict[str, list[str]] = {}
-        if values is not None and isinstance(values, list):
-            for i, value in enumerate(values):
-                if isinstance(value, dict):
-                    where_expr = value.get("where", "")
-                    if where_expr and isinstance(where_expr, str):
-                        col_map[f"values[{i}].where"] = _extract_columns_from_sql(
-                            where_expr, context="where"
-                        )
-        elif where is not None and isinstance(where, str) and where.strip():
-            col_map["where"] = [where.strip()]
-        # composite: cross_product holds slice names, not SQL; col_map stays empty
-        referenced_columns = col_map
-
-    return ValidationResult(
-        valid=len(errors) == 0, errors=errors, referenced_columns=referenced_columns
-    )
+    spec = checked.spec
+    col_map: dict[str, list[str]] = {}
+    if "values" in spec:
+        col_map = _values_columns(spec["values"])
+    elif "where" in spec:
+        col_map["where"] = [spec["where"]]
+    # composite: cross_product holds slice names, not SQL; col_map stays empty
+    return checked.result(col_map)
 
 
 def validate_segment_spec(spec_dict: dict) -> ValidationResult:
     """Validate a segment spec dict. Returns ValidationResult with all errors found."""
-    errors: list[ValidationError] = []
+    checked = _Checked("segment", spec_dict)
+    spec = checked.spec
+    _check_values(checked, "segment")
 
-    name = spec_dict.get("name")
-    if not name or not isinstance(name, str) or not name.strip():
-        errors.append(
-            ValidationError(
-                field="name", message="'name' is required and must be a non-empty string"
-            )
+    where = spec.get("where")
+    entity_id = spec.get("entity_id")
+    if where is not None and checked.passed("where") and checked.passed("entity_id"):
+        join_keys = spec.get("join_keys")
+        join_key_set = (
+            {k for k in join_keys if isinstance(k, str)} if isinstance(join_keys, list) else set()
         )
-    elif not _is_valid_spec_name(name.strip()):
-        errors.append(
-            ValidationError(
-                field="name",
-                message=f"name '{name}' is not a valid SQL identifier "
-                f"(must match ^[A-Za-z_][A-Za-z0-9_]*$)",
-                suggestion=f"rename to '{re.sub(r'[^A-Za-z0-9_]', '_', name.strip())}'",
-            )
-        )
-
-    source = spec_dict.get("source")
-    if not source or not isinstance(source, str) or not source.strip():
-        errors.append(
-            ValidationError(
-                field="source", message="'source' is required and must be a non-empty string"
-            )
-        )
-    else:
-        uri_error = _validate_uri(source, "source")
-        if uri_error:
-            errors.append(uri_error)
-
-    entity_id = spec_dict.get("entity_id")
-    if not entity_id or not isinstance(entity_id, str) or not entity_id.strip():
-        errors.append(
-            ValidationError(
-                field="entity_id",
-                message="'entity_id' is required and must be a non-empty string",
-                suggestion="Set 'entity_id' to the primary key column of the DIM table, e.g. 'entity_id: user_id'",
-            )
-        )
-    elif not _is_valid_column_identifier(entity_id.strip()):
-        errors.append(
-            ValidationError(
-                field="entity_id",
-                message=f"'entity_id' must be a plain column identifier, got: '{entity_id}'",
-                suggestion="Use a simple column name such as 'user_id' or 'customer_id'",
-            )
-        )
-
-    join_keys = spec_dict.get("join_keys")
-    if join_keys is not None:
-        if not isinstance(join_keys, list) or len(join_keys) == 0:
-            errors.append(
-                ValidationError(
-                    field="join_keys",
-                    message="'join_keys' must be a non-empty list of column name strings",
-                )
-            )
-        else:
-            for i, key in enumerate(join_keys):
-                if not isinstance(key, str) or not key.strip():
-                    errors.append(
-                        ValidationError(
-                            field=f"join_keys[{i}]",
-                            message=f"'join_keys' entry at index {i} must be a non-empty string",
-                        )
+        for i, column in enumerate(where if isinstance(where, list) else [where]):
+            if column == entity_id or column in join_key_set:
+                checked.errors.append(
+                    ValidationError(
+                        field=f"where[{i}]",
+                        message=(
+                            f"'where' entry '{column}' overlaps with entity_id/join_keys "
+                            "— wildcarding the join key would turn every DIM row into its "
+                            "own segment"
+                        ),
                     )
-                elif not _is_valid_column_identifier(key.strip()):
-                    errors.append(
-                        ValidationError(
-                            field=f"join_keys[{i}]",
-                            message=f"'join_keys' entry '{key}' must be a plain column identifier",
-                        )
-                    )
-
-    values = spec_dict.get("values")
-    where = spec_dict.get("where")
-
-    present = [k for k, v in [("values", values), ("where", where)] if v is not None]
-
-    if len(present) > 1:
-        errors.append(
-            ValidationError(
-                field=present[0],
-                message=f"SegmentSpec must have exactly one of 'values' or 'where', but got: {present}",
-            )
-        )
-    elif values is not None:
-        if not isinstance(values, list) or len(values) == 0:
-            errors.append(
-                ValidationError(
-                    field="values", message="'values' must contain at least one segment value"
                 )
-            )
-        else:
-            _validate_values_list(values, "Segment", errors)
+
+    if checked.errors:
+        return checked.result(None)
+
+    col_map: dict[str, list[str]] = {"entity_id": [spec["entity_id"]]}
+    if spec.get("join_keys"):
+        col_map["join_keys"] = list(spec["join_keys"])
+    if "values" in spec:
+        col_map.update(_values_columns(spec["values"]))
     elif where is not None:
-        if not isinstance(where, (str, list)) or len(where) == 0:
-            errors.append(
-                ValidationError(
-                    field="where",
-                    message="'where' must be a non-empty column name string or list of column name strings",
-                )
-            )
-        else:
-            where_columns = where if isinstance(where, list) else [where]
-            entity_id_str = entity_id.strip() if isinstance(entity_id, str) else None
-            join_keys_set = (
-                {k.strip() for k in join_keys if isinstance(k, str) and k.strip()}
-                if isinstance(join_keys, list)
-                else set()
-            )
-            seen_cols: set[str] = set()
-            for i, col in enumerate(where_columns):
-                if not isinstance(col, str) or not col.strip():
-                    errors.append(
-                        ValidationError(
-                            field=f"where[{i}]",
-                            message=f"'where' entry at index {i} must be a non-empty string",
-                        )
-                    )
-                    continue
-                col_stripped = col.strip()
-                if not _is_valid_column_identifier(col_stripped):
-                    errors.append(
-                        ValidationError(
-                            field=f"where[{i}]",
-                            message=f"'where' entry '{col}' must be a plain column identifier",
-                        )
-                    )
-                elif col_stripped in seen_cols:
-                    errors.append(
-                        ValidationError(
-                            field="where",
-                            message=f"Duplicate column in 'where': '{col_stripped}'",
-                        )
-                    )
-                elif col_stripped == entity_id_str or col_stripped in join_keys_set:
-                    errors.append(
-                        ValidationError(
-                            field=f"where[{i}]",
-                            message=(
-                                f"'where' entry '{col_stripped}' overlaps with entity_id/join_keys "
-                                "— wildcarding the join key would turn every DIM row into its own segment"
-                            ),
-                        )
-                    )
-                seen_cols.add(col_stripped)
-    else:
-        errors.append(
-            ValidationError(
-                field="values",
-                message="SegmentSpec must have exactly one of 'values' or 'where'",
-            )
-        )
-
-    referenced_columns: dict[str, list[str]] | None = None
-    if not errors:
-        col_map: dict[str, list[str]] = {}
-        assert isinstance(entity_id, str)
-        col_map["entity_id"] = [entity_id.strip()]
-        if join_keys and isinstance(join_keys, list):
-            col_map["join_keys"] = [
-                k.strip() for k in join_keys if isinstance(k, str) and k.strip()
-            ]
-        if values is not None:
-            assert isinstance(values, list)
-            for i, value in enumerate(values):
-                if isinstance(value, dict):
-                    where_expr = value.get("where", "")
-                    if where_expr and isinstance(where_expr, str):
-                        col_map[f"values[{i}].where"] = _extract_columns_from_sql(
-                            where_expr, context="where"
-                        )
-        elif where is not None:
-            where_columns = where if isinstance(where, list) else [where]
-            col_map["where"] = [
-                c.strip() for c in where_columns if isinstance(c, str) and c.strip()
-            ]
-        referenced_columns = col_map
-
-    return ValidationResult(
-        valid=len(errors) == 0, errors=errors, referenced_columns=referenced_columns
-    )
+        col_map["where"] = list(where) if isinstance(where, list) else [where]
+    return checked.result(col_map)
