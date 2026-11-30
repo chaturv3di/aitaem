@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -2328,11 +2328,29 @@
 <li><strong><code>RunTrace.runs</code></strong> (<code>AgentRun</code>): every run of a turn, with its tool calls and its own usage,
   cache reads and writes included.</li>
 <li><strong><code>examples/01_aitaem_agent_example.py</code></strong> and the "Tool Groups" docs page.</li>
+<li><strong>Spec schemas.</strong> The YAML format of metric, slice, and segment specs is defined by packaged
+  JSON Schemas (draft 2020-12) in <code>aitaem/specs/schemas/</code>, with a description of every key and
+  examples of every form. <strong><code>spec_schema(spec_type)</code></strong> (<code>aitaem.specs</code>) returns one as a dict.</li>
+<li><strong><code>ValidationResult.warnings</code></strong> lists keys a spec carries that its schema does not define, at
+  any level. <code>from_yaml</code> logs them at warning level (previously debug) and ignores them, as
+  before.</li>
+<li><strong>New core dependency: <code>jsonschema&gt;=4.18</code>.</strong></li>
 </ul>
 <h3 id="changed">Changed</h3>
 <ul>
-<li><strong>Python ≥ 3.11</strong> (breaking). Support for Python 3.10, end of life since October 2026, is
-  dropped.</li>
+<li>
+<p><strong>Spec structure is validated against the schemas.</strong> <code>ValidationError.field</code> is the path of
+  the offending key (e.g. <code>values[0].where</code>), and structural error messages are reworded.
+  Values of the wrong type that were accepted are rejected: identifiers with surrounding
+  whitespace (<code>name: " total "</code>, which was cached under the unstripped name, and likewise
+  <code>entity_id</code>, <code>join_keys</code>, and wildcard <code>where</code> columns), a non-string <code>description</code>, a
+  non-string <code>denominator</code> such as <code>0</code> or <code>false</code>, and dot-qualified wildcard segment <code>where</code>
+  columns, which <code>compute()</code> looks up by exact name on the DIM table (breaking).</p>
+</li>
+<li>
+<p><strong>Python ≥ 3.11</strong> (breaking). Support for Python 3.10, end of life since October 2026, is
+  dropped.</p>
+</li>
 <li><strong>pydantic-ai ≥ 2.60.</strong> The agent extras (<code>agent-core</code>, <code>agent-anthropic</code>, <code>agent</code>,
   <code>agent-evals</code>) require <code>pydantic-ai-slim&gt;=2.60,&lt;3</code>.</li>
 <li><strong>sqlglot &lt; 30.18.</strong> sqlglot 30.18.0 breaks DuckDB <code>create_table(obj=...)</code> in

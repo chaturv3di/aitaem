@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -1224,6 +1224,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#spec_schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spec_schema
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#aitaem.specs.schema.spec_schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spec_schema
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#validationresult" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1953,6 +1975,28 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#spec_schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spec_schema
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#aitaem.specs.schema.spec_schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spec_schema
+      
+    </span>
+  </a>
   
 </li>
       
@@ -4330,6 +4374,153 @@ validated consistently for simplicity.</p>
 spec with the same name has already been loaded into the same cache. Uniqueness is
 enforced <strong>per spec type</strong> — a metric and a slice may share a name without conflict.</p>
 <hr />
+<h2 id="spec_schema">spec_schema</h2>
+<p>The JSON Schema of each spec type's YAML format; see <a href="../../user-guide/specs/#schemas">Schemas</a>.</p>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="aitaem.specs.schema.spec_schema" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">aitaem.specs.schema.spec_schema</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">spec_schema</span><span class="p">(</span><span class="n">spec_type</span><span class="p">:</span> <span class="n">SpecType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Return the JSON Schema (draft 2020-12) of one spec type's YAML format.</p>
+<p>The schema describes the mapping under the spec's top-level key (<code>metric:</code>, <code>slice:</code>,
+<code>segment:</code>): its keys, their types and structural rules, a <code>description</code> of each key,
+and <code>examples</code>. Rules a schema cannot express (SQL syntax, aggregate calls, unique value
+names) are stated in the descriptions and checked by the spec's <code>validate()</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>spec_type</code>
+            </td>
+            <td>
+                  <code><span title="aitaem.specs.schema.SpecType">SpecType</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"metric"</code>, <code>"slice"</code>, or <code>"segment"</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="dict">dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A copy of the schema; changing it does not affect validation.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>if <code>spec_type</code> is not a spec type.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>aitaem/specs/schema.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#aitaem.specs.schema.spec_schema--source--__codelineno-0-28">28</a></span>
+<span class="normal"><a href="#aitaem.specs.schema.spec_schema--source--__codelineno-0-29">29</a></span>
+<span class="normal"><a href="#aitaem.specs.schema.spec_schema--source--__codelineno-0-30">30</a></span>
+<span class="normal"><a href="#aitaem.specs.schema.spec_schema--source--__codelineno-0-31">31</a></span>
+<span class="normal"><a href="#aitaem.specs.schema.spec_schema--source--__codelineno-0-32">32</a></span>
+<span class="normal"><a href="#aitaem.specs.schema.spec_schema--source--__codelineno-0-33">33</a></span>
+<span class="normal"><a href="#aitaem.specs.schema.spec_schema--source--__codelineno-0-34">34</a></span>
+<span class="normal"><a href="#aitaem.specs.schema.spec_schema--source--__codelineno-0-35">35</a></span>
+<span class="normal"><a href="#aitaem.specs.schema.spec_schema--source--__codelineno-0-36">36</a></span>
+<span class="normal"><a href="#aitaem.specs.schema.spec_schema--source--__codelineno-0-37">37</a></span>
+<span class="normal"><a href="#aitaem.specs.schema.spec_schema--source--__codelineno-0-38">38</a></span>
+<span class="normal"><a href="#aitaem.specs.schema.spec_schema--source--__codelineno-0-39">39</a></span>
+<span class="normal"><a href="#aitaem.specs.schema.spec_schema--source--__codelineno-0-40">40</a></span>
+<span class="normal"><a href="#aitaem.specs.schema.spec_schema--source--__codelineno-0-41">41</a></span>
+<span class="normal"><a href="#aitaem.specs.schema.spec_schema--source--__codelineno-0-42">42</a></span>
+<span class="normal"><a href="#aitaem.specs.schema.spec_schema--source--__codelineno-0-43">43</a></span>
+<span class="normal"><a href="#aitaem.specs.schema.spec_schema--source--__codelineno-0-44">44</a></span>
+<span class="normal"><a href="#aitaem.specs.schema.spec_schema--source--__codelineno-0-45">45</a></span>
+<span class="normal"><a href="#aitaem.specs.schema.spec_schema--source--__codelineno-0-46">46</a></span>
+<span class="normal"><a href="#aitaem.specs.schema.spec_schema--source--__codelineno-0-47">47</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.schema.spec_schema--source--__codelineno-0-28" name="aitaem.specs.schema.spec_schema--source--__codelineno-0-28"></a><span class="k">def</span><span class="w"> </span><span class="nf">spec_schema</span><span class="p">(</span><span class="n">spec_type</span><span class="p">:</span> <span class="n">SpecType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<a id="aitaem.specs.schema.spec_schema--source--__codelineno-0-29" name="aitaem.specs.schema.spec_schema--source--__codelineno-0-29"></a><span class="w">    </span><span class="sd">"""Return the JSON Schema (draft 2020-12) of one spec type's YAML format.</span>
+<a id="aitaem.specs.schema.spec_schema--source--__codelineno-0-30" name="aitaem.specs.schema.spec_schema--source--__codelineno-0-30"></a>
+<a id="aitaem.specs.schema.spec_schema--source--__codelineno-0-31" name="aitaem.specs.schema.spec_schema--source--__codelineno-0-31"></a><span class="sd">    The schema describes the mapping under the spec's top-level key (``metric:``, ``slice:``,</span>
+<a id="aitaem.specs.schema.spec_schema--source--__codelineno-0-32" name="aitaem.specs.schema.spec_schema--source--__codelineno-0-32"></a><span class="sd">    ``segment:``): its keys, their types and structural rules, a ``description`` of each key,</span>
+<a id="aitaem.specs.schema.spec_schema--source--__codelineno-0-33" name="aitaem.specs.schema.spec_schema--source--__codelineno-0-33"></a><span class="sd">    and ``examples``. Rules a schema cannot express (SQL syntax, aggregate calls, unique value</span>
+<a id="aitaem.specs.schema.spec_schema--source--__codelineno-0-34" name="aitaem.specs.schema.spec_schema--source--__codelineno-0-34"></a><span class="sd">    names) are stated in the descriptions and checked by the spec's ``validate()``.</span>
+<a id="aitaem.specs.schema.spec_schema--source--__codelineno-0-35" name="aitaem.specs.schema.spec_schema--source--__codelineno-0-35"></a>
+<a id="aitaem.specs.schema.spec_schema--source--__codelineno-0-36" name="aitaem.specs.schema.spec_schema--source--__codelineno-0-36"></a><span class="sd">    Args:</span>
+<a id="aitaem.specs.schema.spec_schema--source--__codelineno-0-37" name="aitaem.specs.schema.spec_schema--source--__codelineno-0-37"></a><span class="sd">        spec_type: ``"metric"``, ``"slice"``, or ``"segment"``.</span>
+<a id="aitaem.specs.schema.spec_schema--source--__codelineno-0-38" name="aitaem.specs.schema.spec_schema--source--__codelineno-0-38"></a>
+<a id="aitaem.specs.schema.spec_schema--source--__codelineno-0-39" name="aitaem.specs.schema.spec_schema--source--__codelineno-0-39"></a><span class="sd">    Returns:</span>
+<a id="aitaem.specs.schema.spec_schema--source--__codelineno-0-40" name="aitaem.specs.schema.spec_schema--source--__codelineno-0-40"></a><span class="sd">        A copy of the schema; changing it does not affect validation.</span>
+<a id="aitaem.specs.schema.spec_schema--source--__codelineno-0-41" name="aitaem.specs.schema.spec_schema--source--__codelineno-0-41"></a>
+<a id="aitaem.specs.schema.spec_schema--source--__codelineno-0-42" name="aitaem.specs.schema.spec_schema--source--__codelineno-0-42"></a><span class="sd">    Raises:</span>
+<a id="aitaem.specs.schema.spec_schema--source--__codelineno-0-43" name="aitaem.specs.schema.spec_schema--source--__codelineno-0-43"></a><span class="sd">        ValueError: if ``spec_type`` is not a spec type.</span>
+<a id="aitaem.specs.schema.spec_schema--source--__codelineno-0-44" name="aitaem.specs.schema.spec_schema--source--__codelineno-0-44"></a><span class="sd">    """</span>
+<a id="aitaem.specs.schema.spec_schema--source--__codelineno-0-45" name="aitaem.specs.schema.spec_schema--source--__codelineno-0-45"></a>    <span class="k">if</span> <span class="n">spec_type</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_SPEC_TYPES</span><span class="p">:</span>
+<a id="aitaem.specs.schema.spec_schema--source--__codelineno-0-46" name="aitaem.specs.schema.spec_schema--source--__codelineno-0-46"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown spec type </span><span class="si">{</span><span class="n">spec_type</span><span class="si">!r}</span><span class="s2">; expected one of </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">_SPEC_TYPES</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="aitaem.specs.schema.spec_schema--source--__codelineno-0-47" name="aitaem.specs.schema.spec_schema--source--__codelineno-0-47"></a>    <span class="k">return</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">_load</span><span class="p">(</span><span class="n">spec_type</span><span class="p">))</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div><hr />
 <h2 id="validationresult">ValidationResult</h2>
 <p><code>ValidationResult</code> is returned by <code>MetricSpec.validate()</code>, <code>SliceSpec.validate()</code>,
 <code>SegmentSpec.validate()</code>, and the lower-level <code>validate_metric_spec()</code> /
@@ -4358,8 +4549,15 @@ enforced <strong>per spec type</strong> — a metric and a slice may share a nam
 <td><code>dict[str, list[str]] \| None</code></td>
 <td>Column map — see below</td>
 </tr>
+<tr>
+<td><code>warnings</code></td>
+<td><code>list[str]</code></td>
+<td>Keys absent from the spec's schema, at any level (e.g. <code>"colum"</code>, <code>"values[0].label"</code>). They do not make the spec invalid; <code>from_yaml</code> logs and ignores them</td>
+</tr>
 </tbody>
 </table>
+<p>Each <code>ValidationError</code> has a <code>field</code>, the path of the offending key (e.g. <code>"values[0].where"</code>),
+a <code>message</code>, and an optional <code>suggestion</code>.</p>
 <h3 id="referenced_columns"><code>referenced_columns</code></h3>
 <p>Maps each spec field to the unqualified column names it references. Populated only when
 <code>valid is True</code>; <code>None</code> when the spec is invalid.</p>
@@ -4615,84 +4813,85 @@ a <code>SpecCache</code>.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>aitaem/specs/metric.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-22">22</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-23">23</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-24">24</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-25">25</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-26">26</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-27">27</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-28">28</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-29">29</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-30">30</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-31">31</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-32">32</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-33">33</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-34">34</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-35">35</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-36">36</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-37">37</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-38">38</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-39">39</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-40">40</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-41">41</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-42">42</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-43">43</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-44">44</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-45">45</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-46">46</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-47">47</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-48">48</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-49">49</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-50">50</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-51">51</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-52">52</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-53">53</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-54">54</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-55">55</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-56">56</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-57">57</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-58">58</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-59">59</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-60">60</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-61">61</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-62">62</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-63">63</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-64">64</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-65">65</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-66">66</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-67">67</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-68">68</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-69">69</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-70">70</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-71">71</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-72">72</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-73">73</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-74">74</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-75">75</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-76">76</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-77">77</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-78">78</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-79">79</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-80">80</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-81">81</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-82">82</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-83">83</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-84">84</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-85">85</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-86">86</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-87">87</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-88">88</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-89">89</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-90">90</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-91">91</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-92">92</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-93">93</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-94">94</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-95">95</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-96">96</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-97">97</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-98">98</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-99">99</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-22" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-22"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-22"> 22</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-23"> 23</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-24"> 24</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-25"> 25</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-26"> 26</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-27"> 27</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-28"> 28</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-29"> 29</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-30"> 30</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-31"> 31</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-32"> 32</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-33"> 33</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-34"> 34</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-35"> 35</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-36"> 36</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-37"> 37</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-38"> 38</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-39"> 39</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-40"> 40</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-41"> 41</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-42"> 42</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-43"> 43</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-44"> 44</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-45"> 45</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-46"> 46</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-47"> 47</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-48"> 48</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-49"> 49</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-50"> 50</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-51"> 51</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-52"> 52</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-53"> 53</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-54"> 54</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-55"> 55</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-56"> 56</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-57"> 57</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-58"> 58</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-59"> 59</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-60"> 60</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-61"> 61</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-62"> 62</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-63"> 63</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-64"> 64</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-65"> 65</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-66"> 66</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-67"> 67</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-68"> 68</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-69"> 69</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-70"> 70</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-71"> 71</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-72"> 72</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-73"> 73</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-74"> 74</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-75"> 75</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-76"> 76</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-77"> 77</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-78"> 78</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-79"> 79</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-80"> 80</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-81"> 81</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-82"> 82</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-83"> 83</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-84"> 84</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-85"> 85</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-86"> 86</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-87"> 87</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-88"> 88</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-89"> 89</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-90"> 90</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-91"> 91</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-92"> 92</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-93"> 93</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-94"> 94</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-95"> 95</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-96"> 96</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-97"> 97</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-98"> 98</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-99"> 99</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec--source--__codelineno-0-100">100</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-22" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-22"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-23" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-23"></a><span class="k">class</span><span class="w"> </span><span class="nc">MetricSpec</span><span class="p">:</span>
 <a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-24" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-24"></a>    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
 <a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-25" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-25"></a>    <span class="n">source</span><span class="p">:</span> <span class="nb">str</span>
@@ -4731,45 +4930,46 @@ a <code>SpecCache</code>.</p>
 <a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-58" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-58"></a>        <span class="n">entities_raw</span> <span class="o">=</span> <span class="n">spec_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"entities"</span><span class="p">)</span>
 <a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-59" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-59"></a>        <span class="n">entities</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">entities_raw</span><span class="p">)</span> <span class="k">if</span> <span class="n">entities_raw</span> <span class="k">else</span> <span class="kc">None</span>
 <a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-60" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-60"></a>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-61" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-61"></a>        <span class="n">unknown_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">spec_dict</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span> <span class="o">-</span> <span class="p">{</span><span class="n">f</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">(</span><span class="bp">cls</span><span class="p">)}</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-62" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-62"></a>        <span class="k">if</span> <span class="n">unknown_fields</span><span class="p">:</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-63" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-63"></a>            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"MetricSpec '</span><span class="si">%s</span><span class="s2">': ignoring unknown fields: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">unknown_fields</span><span class="p">)</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-64" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-64"></a>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-65" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-65"></a>        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-66" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-66"></a>            <span class="n">name</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-67" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-67"></a>            <span class="n">source</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"source"</span><span class="p">],</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-68" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-68"></a>            <span class="n">numerator</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"numerator"</span><span class="p">],</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-69" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-69"></a>            <span class="n">timestamp_col</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"timestamp_col"</span><span class="p">],</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-70" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-70"></a>            <span class="n">description</span><span class="o">=</span><span class="n">spec_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-71" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-71"></a>            <span class="n">denominator</span><span class="o">=</span><span class="n">denominator</span><span class="p">,</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-72" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-72"></a>            <span class="n">entities</span><span class="o">=</span><span class="n">entities</span><span class="p">,</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-73" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-73"></a>            <span class="nb">format</span><span class="o">=</span><span class="n">spec_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"format"</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-74" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-74"></a>        <span class="p">)</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-75" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-75"></a>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-76" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-76"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ValidationResult</span><span class="p">:</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-77" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-77"></a><span class="w">        </span><span class="sd">"""Validate spec fields and return a ValidationResult (does not raise)."""</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-78" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-78"></a>        <span class="k">return</span> <span class="n">validate_metric_spec</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">())</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-79" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-79"></a>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-80" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-80"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">to_yaml</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-81" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-81"></a><span class="w">        </span><span class="sd">"""Serialize to YAML under a top-level 'metric:' key. Does not validate."""</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-82" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-82"></a>        <span class="k">return</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_dump</span><span class="p">({</span><span class="s2">"metric"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">()},</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-83" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-83"></a>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-84" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-84"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_to_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]:</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-85" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-85"></a><span class="w">        </span><span class="sd">"""Return the spec as a dict with its YAML keys."""</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-86" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-86"></a>        <span class="n">spec_dict</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-87" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-87"></a>            <span class="s2">"name"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-88" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-88"></a>            <span class="s2">"source"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="p">,</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-89" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-89"></a>            <span class="s2">"numerator"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">numerator</span><span class="p">,</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-90" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-90"></a>            <span class="s2">"timestamp_col"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">timestamp_col</span><span class="p">,</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-91" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-91"></a>            <span class="s2">"description"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">description</span><span class="p">,</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-92" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-92"></a>        <span class="p">}</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-93" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-93"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">denominator</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-94" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-94"></a>            <span class="n">spec_dict</span><span class="p">[</span><span class="s2">"denominator"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">denominator</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-95" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-95"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">entities</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-96" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-96"></a>            <span class="n">spec_dict</span><span class="p">[</span><span class="s2">"entities"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">entities</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-97" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-97"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">format</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-98" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-98"></a>            <span class="n">spec_dict</span><span class="p">[</span><span class="s2">"format"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">format</span>
-<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-99" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-99"></a>        <span class="k">return</span> <span class="n">spec_dict</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-61" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-61"></a>        <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">warnings</span><span class="p">:</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-62" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-62"></a>            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-63" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-63"></a>                <span class="s2">"MetricSpec '</span><span class="si">%s</span><span class="s2">': ignoring unknown keys: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">warnings</span><span class="p">)</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-64" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-64"></a>            <span class="p">)</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-65" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-65"></a>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-66" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-66"></a>        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-67" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-67"></a>            <span class="n">name</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-68" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-68"></a>            <span class="n">source</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"source"</span><span class="p">],</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-69" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-69"></a>            <span class="n">numerator</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"numerator"</span><span class="p">],</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-70" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-70"></a>            <span class="n">timestamp_col</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"timestamp_col"</span><span class="p">],</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-71" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-71"></a>            <span class="n">description</span><span class="o">=</span><span class="n">spec_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-72" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-72"></a>            <span class="n">denominator</span><span class="o">=</span><span class="n">denominator</span><span class="p">,</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-73" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-73"></a>            <span class="n">entities</span><span class="o">=</span><span class="n">entities</span><span class="p">,</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-74" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-74"></a>            <span class="nb">format</span><span class="o">=</span><span class="n">spec_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"format"</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-75" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-75"></a>        <span class="p">)</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-76" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-76"></a>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-77" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-77"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ValidationResult</span><span class="p">:</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-78" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-78"></a><span class="w">        </span><span class="sd">"""Validate spec fields and return a ValidationResult (does not raise)."""</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-79" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-79"></a>        <span class="k">return</span> <span class="n">validate_metric_spec</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">())</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-80" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-80"></a>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-81" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-81"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">to_yaml</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-82" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-82"></a><span class="w">        </span><span class="sd">"""Serialize to YAML under a top-level 'metric:' key. Does not validate."""</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-83" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-83"></a>        <span class="k">return</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_dump</span><span class="p">({</span><span class="s2">"metric"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">()},</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-84" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-84"></a>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-85" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-85"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_to_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]:</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-86" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-86"></a><span class="w">        </span><span class="sd">"""Return the spec as a dict with its YAML keys."""</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-87" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-87"></a>        <span class="n">spec_dict</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-88" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-88"></a>            <span class="s2">"name"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-89" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-89"></a>            <span class="s2">"source"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="p">,</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-90" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-90"></a>            <span class="s2">"numerator"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">numerator</span><span class="p">,</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-91" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-91"></a>            <span class="s2">"timestamp_col"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">timestamp_col</span><span class="p">,</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-92" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-92"></a>            <span class="s2">"description"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">description</span><span class="p">,</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-93" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-93"></a>        <span class="p">}</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-94" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-94"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">denominator</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-95" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-95"></a>            <span class="n">spec_dict</span><span class="p">[</span><span class="s2">"denominator"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">denominator</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-96" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-96"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">entities</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-97" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-97"></a>            <span class="n">spec_dict</span><span class="p">[</span><span class="s2">"entities"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">entities</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-98" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-98"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">format</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-99" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-99"></a>            <span class="n">spec_dict</span><span class="p">[</span><span class="s2">"format"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">format</span>
+<a id="aitaem.specs.metric.MetricSpec--source--__codelineno-0-100" name="aitaem.specs.metric.MetricSpec--source--__codelineno-0-100"></a>        <span class="k">return</span> <span class="n">spec_dict</span>
 </code></pre></div></td></tr></table></div>
               </details>
 
@@ -4879,7 +5079,8 @@ read as a file. Otherwise, it is treated as a YAML string.</p>
 <span class="normal"><a href="#aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-71">71</a></span>
 <span class="normal"><a href="#aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-72">72</a></span>
 <span class="normal"><a href="#aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-73">73</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-74">74</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-38" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-38"></a><span class="nd">@classmethod</span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-74">74</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-75">75</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-38" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-38"></a><span class="nd">@classmethod</span>
 <a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-39" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-39"></a><span class="k">def</span><span class="w"> </span><span class="nf">from_yaml</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">yaml_input</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"MetricSpec"</span><span class="p">:</span>
 <a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-40" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-40"></a><span class="w">    </span><span class="sd">"""Load and validate a MetricSpec from a YAML file path or YAML string.</span>
 <a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-41" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-41"></a>
@@ -4902,20 +5103,21 @@ read as a file. Otherwise, it is treated as a YAML string.</p>
 <a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-58" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-58"></a>    <span class="n">entities_raw</span> <span class="o">=</span> <span class="n">spec_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"entities"</span><span class="p">)</span>
 <a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-59" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-59"></a>    <span class="n">entities</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">entities_raw</span><span class="p">)</span> <span class="k">if</span> <span class="n">entities_raw</span> <span class="k">else</span> <span class="kc">None</span>
 <a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-60" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-60"></a>
-<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-61" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-61"></a>    <span class="n">unknown_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">spec_dict</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span> <span class="o">-</span> <span class="p">{</span><span class="n">f</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">(</span><span class="bp">cls</span><span class="p">)}</span>
-<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-62" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-62"></a>    <span class="k">if</span> <span class="n">unknown_fields</span><span class="p">:</span>
-<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-63" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-63"></a>        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"MetricSpec '</span><span class="si">%s</span><span class="s2">': ignoring unknown fields: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">unknown_fields</span><span class="p">)</span>
-<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-64" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-64"></a>
-<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-65" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-65"></a>    <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
-<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-66" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-66"></a>        <span class="n">name</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span>
-<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-67" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-67"></a>        <span class="n">source</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"source"</span><span class="p">],</span>
-<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-68" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-68"></a>        <span class="n">numerator</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"numerator"</span><span class="p">],</span>
-<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-69" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-69"></a>        <span class="n">timestamp_col</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"timestamp_col"</span><span class="p">],</span>
-<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-70" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-70"></a>        <span class="n">description</span><span class="o">=</span><span class="n">spec_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-71" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-71"></a>        <span class="n">denominator</span><span class="o">=</span><span class="n">denominator</span><span class="p">,</span>
-<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-72" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-72"></a>        <span class="n">entities</span><span class="o">=</span><span class="n">entities</span><span class="p">,</span>
-<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-73" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-73"></a>        <span class="nb">format</span><span class="o">=</span><span class="n">spec_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"format"</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
-<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-74" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-74"></a>    <span class="p">)</span>
+<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-61" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-61"></a>    <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">warnings</span><span class="p">:</span>
+<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-62" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-62"></a>        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-63" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-63"></a>            <span class="s2">"MetricSpec '</span><span class="si">%s</span><span class="s2">': ignoring unknown keys: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">warnings</span><span class="p">)</span>
+<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-64" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-64"></a>        <span class="p">)</span>
+<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-65" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-65"></a>
+<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-66" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-66"></a>    <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
+<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-67" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-67"></a>        <span class="n">name</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span>
+<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-68" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-68"></a>        <span class="n">source</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"source"</span><span class="p">],</span>
+<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-69" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-69"></a>        <span class="n">numerator</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"numerator"</span><span class="p">],</span>
+<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-70" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-70"></a>        <span class="n">timestamp_col</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"timestamp_col"</span><span class="p">],</span>
+<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-71" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-71"></a>        <span class="n">description</span><span class="o">=</span><span class="n">spec_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-72" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-72"></a>        <span class="n">denominator</span><span class="o">=</span><span class="n">denominator</span><span class="p">,</span>
+<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-73" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-73"></a>        <span class="n">entities</span><span class="o">=</span><span class="n">entities</span><span class="p">,</span>
+<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-74" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-74"></a>        <span class="nb">format</span><span class="o">=</span><span class="n">spec_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"format"</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
+<a id="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-75" name="aitaem.specs.metric.MetricSpec.from_yaml--source--__codelineno-0-75"></a>    <span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -4940,11 +5142,11 @@ read as a file. Otherwise, it is treated as a YAML string.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>aitaem/specs/metric.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#aitaem.specs.metric.MetricSpec.validate--source--__codelineno-0-76">76</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec.validate--source--__codelineno-0-77">77</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec.validate--source--__codelineno-0-78">78</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.metric.MetricSpec.validate--source--__codelineno-0-76" name="aitaem.specs.metric.MetricSpec.validate--source--__codelineno-0-76"></a><span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ValidationResult</span><span class="p">:</span>
-<a id="aitaem.specs.metric.MetricSpec.validate--source--__codelineno-0-77" name="aitaem.specs.metric.MetricSpec.validate--source--__codelineno-0-77"></a><span class="w">    </span><span class="sd">"""Validate spec fields and return a ValidationResult (does not raise)."""</span>
-<a id="aitaem.specs.metric.MetricSpec.validate--source--__codelineno-0-78" name="aitaem.specs.metric.MetricSpec.validate--source--__codelineno-0-78"></a>    <span class="k">return</span> <span class="n">validate_metric_spec</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">())</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#aitaem.specs.metric.MetricSpec.validate--source--__codelineno-0-77">77</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec.validate--source--__codelineno-0-78">78</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec.validate--source--__codelineno-0-79">79</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.metric.MetricSpec.validate--source--__codelineno-0-77" name="aitaem.specs.metric.MetricSpec.validate--source--__codelineno-0-77"></a><span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ValidationResult</span><span class="p">:</span>
+<a id="aitaem.specs.metric.MetricSpec.validate--source--__codelineno-0-78" name="aitaem.specs.metric.MetricSpec.validate--source--__codelineno-0-78"></a><span class="w">    </span><span class="sd">"""Validate spec fields and return a ValidationResult (does not raise)."""</span>
+<a id="aitaem.specs.metric.MetricSpec.validate--source--__codelineno-0-79" name="aitaem.specs.metric.MetricSpec.validate--source--__codelineno-0-79"></a>    <span class="k">return</span> <span class="n">validate_metric_spec</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">())</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -4969,11 +5171,11 @@ read as a file. Otherwise, it is treated as a YAML string.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>aitaem/specs/metric.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#aitaem.specs.metric.MetricSpec.to_yaml--source--__codelineno-0-80">80</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec.to_yaml--source--__codelineno-0-81">81</a></span>
-<span class="normal"><a href="#aitaem.specs.metric.MetricSpec.to_yaml--source--__codelineno-0-82">82</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.metric.MetricSpec.to_yaml--source--__codelineno-0-80" name="aitaem.specs.metric.MetricSpec.to_yaml--source--__codelineno-0-80"></a><span class="k">def</span><span class="w"> </span><span class="nf">to_yaml</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<a id="aitaem.specs.metric.MetricSpec.to_yaml--source--__codelineno-0-81" name="aitaem.specs.metric.MetricSpec.to_yaml--source--__codelineno-0-81"></a><span class="w">    </span><span class="sd">"""Serialize to YAML under a top-level 'metric:' key. Does not validate."""</span>
-<a id="aitaem.specs.metric.MetricSpec.to_yaml--source--__codelineno-0-82" name="aitaem.specs.metric.MetricSpec.to_yaml--source--__codelineno-0-82"></a>    <span class="k">return</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_dump</span><span class="p">({</span><span class="s2">"metric"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">()},</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#aitaem.specs.metric.MetricSpec.to_yaml--source--__codelineno-0-81">81</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec.to_yaml--source--__codelineno-0-82">82</a></span>
+<span class="normal"><a href="#aitaem.specs.metric.MetricSpec.to_yaml--source--__codelineno-0-83">83</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.metric.MetricSpec.to_yaml--source--__codelineno-0-81" name="aitaem.specs.metric.MetricSpec.to_yaml--source--__codelineno-0-81"></a><span class="k">def</span><span class="w"> </span><span class="nf">to_yaml</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<a id="aitaem.specs.metric.MetricSpec.to_yaml--source--__codelineno-0-82" name="aitaem.specs.metric.MetricSpec.to_yaml--source--__codelineno-0-82"></a><span class="w">    </span><span class="sd">"""Serialize to YAML under a top-level 'metric:' key. Does not validate."""</span>
+<a id="aitaem.specs.metric.MetricSpec.to_yaml--source--__codelineno-0-83" name="aitaem.specs.metric.MetricSpec.to_yaml--source--__codelineno-0-83"></a>    <span class="k">return</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_dump</span><span class="p">({</span><span class="s2">"metric"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">()},</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -5101,12 +5303,7 @@ read as a file. Otherwise, it is treated as a YAML string.</p>
 <span class="normal"><a href="#aitaem.specs.slice.SliceSpec--source--__codelineno-0-108">108</a></span>
 <span class="normal"><a href="#aitaem.specs.slice.SliceSpec--source--__codelineno-0-109">109</a></span>
 <span class="normal"><a href="#aitaem.specs.slice.SliceSpec--source--__codelineno-0-110">110</a></span>
-<span class="normal"><a href="#aitaem.specs.slice.SliceSpec--source--__codelineno-0-111">111</a></span>
-<span class="normal"><a href="#aitaem.specs.slice.SliceSpec--source--__codelineno-0-112">112</a></span>
-<span class="normal"><a href="#aitaem.specs.slice.SliceSpec--source--__codelineno-0-113">113</a></span>
-<span class="normal"><a href="#aitaem.specs.slice.SliceSpec--source--__codelineno-0-114">114</a></span>
-<span class="normal"><a href="#aitaem.specs.slice.SliceSpec--source--__codelineno-0-115">115</a></span>
-<span class="normal"><a href="#aitaem.specs.slice.SliceSpec--source--__codelineno-0-116">116</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-28" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-28"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="normal"><a href="#aitaem.specs.slice.SliceSpec--source--__codelineno-0-111">111</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-28" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-28"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-29" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-29"></a><span class="k">class</span><span class="w"> </span><span class="nc">SliceSpec</span><span class="p">:</span>
 <a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-30" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-30"></a>    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
 <a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-31" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-31"></a>    <span class="n">values</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SliceValue</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>  <span class="c1"># Leaf spec — direct WHERE-based values</span>
@@ -5159,42 +5356,37 @@ read as a file. Otherwise, it is treated as a YAML string.</p>
 <a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-78" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-78"></a>                <span class="n">SliceValue</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">v</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="n">where</span><span class="o">=</span><span class="n">v</span><span class="p">[</span><span class="s2">"where"</span><span class="p">])</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">spec_dict</span><span class="p">[</span><span class="s2">"values"</span><span class="p">]</span>
 <a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-79" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-79"></a>            <span class="p">)</span>
 <a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-80" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-80"></a>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-81" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-81"></a>        <span class="n">unknown_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">spec_dict</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span> <span class="o">-</span> <span class="p">{</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-82" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-82"></a>            <span class="s2">"name"</span><span class="p">,</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-83" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-83"></a>            <span class="s2">"values"</span><span class="p">,</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-84" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-84"></a>            <span class="s2">"cross_product"</span><span class="p">,</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-85" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-85"></a>            <span class="s2">"where"</span><span class="p">,</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-86" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-86"></a>            <span class="s2">"description"</span><span class="p">,</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-87" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-87"></a>        <span class="p">}</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-88" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-88"></a>        <span class="k">if</span> <span class="n">unknown_fields</span><span class="p">:</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-89" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-89"></a>            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"SliceSpec '</span><span class="si">%s</span><span class="s2">': ignoring unknown fields: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">unknown_fields</span><span class="p">)</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-90" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-90"></a>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-91" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-91"></a>        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-92" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-92"></a>            <span class="n">name</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-93" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-93"></a>            <span class="n">values</span><span class="o">=</span><span class="n">values</span><span class="p">,</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-94" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-94"></a>            <span class="n">cross_product</span><span class="o">=</span><span class="n">cross_product</span><span class="p">,</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-95" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-95"></a>            <span class="n">column</span><span class="o">=</span><span class="n">column</span><span class="p">,</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-96" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-96"></a>            <span class="n">description</span><span class="o">=</span><span class="n">spec_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-97" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-97"></a>        <span class="p">)</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-98" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-98"></a>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-99" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-99"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ValidationResult</span><span class="p">:</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-100" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-100"></a><span class="w">        </span><span class="sd">"""Validate spec fields and return a ValidationResult (does not raise)."""</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-101" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-101"></a>        <span class="k">return</span> <span class="n">validate_slice_spec</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">())</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-102" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-102"></a>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-103" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-103"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">to_yaml</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-104" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-104"></a><span class="w">        </span><span class="sd">"""Serialize to YAML under a top-level 'slice:' key. Does not validate."""</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-105" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-105"></a>        <span class="k">return</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_dump</span><span class="p">({</span><span class="s2">"slice"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">()},</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-106" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-106"></a>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-107" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-107"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_to_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-108" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-108"></a><span class="w">        </span><span class="sd">"""Return the spec as a dict with its YAML keys."""</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-109" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-109"></a>        <span class="n">spec_dict</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"description"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">description</span><span class="p">}</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-110" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-110"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_composite</span><span class="p">:</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-111" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-111"></a>            <span class="n">spec_dict</span><span class="p">[</span><span class="s2">"cross_product"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cross_product</span><span class="p">)</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-112" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-112"></a>        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_wildcard</span><span class="p">:</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-113" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-113"></a>            <span class="n">spec_dict</span><span class="p">[</span><span class="s2">"where"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">column</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-114" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-114"></a>        <span class="k">else</span><span class="p">:</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-115" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-115"></a>            <span class="n">spec_dict</span><span class="p">[</span><span class="s2">"values"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">v</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"where"</span><span class="p">:</span> <span class="n">v</span><span class="o">.</span><span class="n">where</span><span class="p">}</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">]</span>
-<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-116" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-116"></a>        <span class="k">return</span> <span class="n">spec_dict</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-81" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-81"></a>        <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">warnings</span><span class="p">:</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-82" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-82"></a>            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-83" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-83"></a>                <span class="s2">"SliceSpec '</span><span class="si">%s</span><span class="s2">': ignoring unknown keys: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">warnings</span><span class="p">)</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-84" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-84"></a>            <span class="p">)</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-85" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-85"></a>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-86" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-86"></a>        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-87" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-87"></a>            <span class="n">name</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-88" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-88"></a>            <span class="n">values</span><span class="o">=</span><span class="n">values</span><span class="p">,</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-89" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-89"></a>            <span class="n">cross_product</span><span class="o">=</span><span class="n">cross_product</span><span class="p">,</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-90" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-90"></a>            <span class="n">column</span><span class="o">=</span><span class="n">column</span><span class="p">,</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-91" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-91"></a>            <span class="n">description</span><span class="o">=</span><span class="n">spec_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-92" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-92"></a>        <span class="p">)</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-93" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-93"></a>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-94" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-94"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ValidationResult</span><span class="p">:</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-95" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-95"></a><span class="w">        </span><span class="sd">"""Validate spec fields and return a ValidationResult (does not raise)."""</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-96" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-96"></a>        <span class="k">return</span> <span class="n">validate_slice_spec</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">())</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-97" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-97"></a>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-98" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-98"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">to_yaml</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-99" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-99"></a><span class="w">        </span><span class="sd">"""Serialize to YAML under a top-level 'slice:' key. Does not validate."""</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-100" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-100"></a>        <span class="k">return</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_dump</span><span class="p">({</span><span class="s2">"slice"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">()},</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-101" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-101"></a>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-102" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-102"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_to_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-103" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-103"></a><span class="w">        </span><span class="sd">"""Return the spec as a dict with its YAML keys."""</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-104" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-104"></a>        <span class="n">spec_dict</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"description"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">description</span><span class="p">}</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-105" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-105"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_composite</span><span class="p">:</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-106" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-106"></a>            <span class="n">spec_dict</span><span class="p">[</span><span class="s2">"cross_product"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cross_product</span><span class="p">)</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-107" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-107"></a>        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_wildcard</span><span class="p">:</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-108" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-108"></a>            <span class="n">spec_dict</span><span class="p">[</span><span class="s2">"where"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">column</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-109" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-109"></a>        <span class="k">else</span><span class="p">:</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-110" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-110"></a>            <span class="n">spec_dict</span><span class="p">[</span><span class="s2">"values"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">v</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"where"</span><span class="p">:</span> <span class="n">v</span><span class="o">.</span><span class="n">where</span><span class="p">}</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">]</span>
+<a id="aitaem.specs.slice.SliceSpec--source--__codelineno-0-111" name="aitaem.specs.slice.SliceSpec--source--__codelineno-0-111"></a>        <span class="k">return</span> <span class="n">spec_dict</span>
 </code></pre></div></td></tr></table></div>
               </details>
 
@@ -5361,12 +5553,7 @@ read as a file. Otherwise, it is treated as a YAML string.</p>
 <span class="normal"><a href="#aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-89">89</a></span>
 <span class="normal"><a href="#aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-90">90</a></span>
 <span class="normal"><a href="#aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-91">91</a></span>
-<span class="normal"><a href="#aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-92">92</a></span>
-<span class="normal"><a href="#aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-93">93</a></span>
-<span class="normal"><a href="#aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-94">94</a></span>
-<span class="normal"><a href="#aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-95">95</a></span>
-<span class="normal"><a href="#aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-96">96</a></span>
-<span class="normal"><a href="#aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-97">97</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-46" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-46"></a><span class="nd">@classmethod</span>
+<span class="normal"><a href="#aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-92">92</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-46" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-46"></a><span class="nd">@classmethod</span>
 <a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-47" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-47"></a><span class="k">def</span><span class="w"> </span><span class="nf">from_yaml</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">yaml_input</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"SliceSpec"</span><span class="p">:</span>
 <a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-48" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-48"></a><span class="w">    </span><span class="sd">"""Load and validate a SliceSpec from a YAML file path or YAML string.</span>
 <a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-49" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-49"></a>
@@ -5401,23 +5588,18 @@ read as a file. Otherwise, it is treated as a YAML string.</p>
 <a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-78" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-78"></a>            <span class="n">SliceValue</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">v</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="n">where</span><span class="o">=</span><span class="n">v</span><span class="p">[</span><span class="s2">"where"</span><span class="p">])</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">spec_dict</span><span class="p">[</span><span class="s2">"values"</span><span class="p">]</span>
 <a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-79" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-79"></a>        <span class="p">)</span>
 <a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-80" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-80"></a>
-<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-81" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-81"></a>    <span class="n">unknown_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">spec_dict</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span> <span class="o">-</span> <span class="p">{</span>
-<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-82" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-82"></a>        <span class="s2">"name"</span><span class="p">,</span>
-<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-83" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-83"></a>        <span class="s2">"values"</span><span class="p">,</span>
-<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-84" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-84"></a>        <span class="s2">"cross_product"</span><span class="p">,</span>
-<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-85" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-85"></a>        <span class="s2">"where"</span><span class="p">,</span>
-<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-86" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-86"></a>        <span class="s2">"description"</span><span class="p">,</span>
-<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-87" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-87"></a>    <span class="p">}</span>
-<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-88" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-88"></a>    <span class="k">if</span> <span class="n">unknown_fields</span><span class="p">:</span>
-<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-89" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-89"></a>        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"SliceSpec '</span><span class="si">%s</span><span class="s2">': ignoring unknown fields: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">unknown_fields</span><span class="p">)</span>
-<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-90" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-90"></a>
-<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-91" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-91"></a>    <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
-<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-92" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-92"></a>        <span class="n">name</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span>
-<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-93" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-93"></a>        <span class="n">values</span><span class="o">=</span><span class="n">values</span><span class="p">,</span>
-<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-94" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-94"></a>        <span class="n">cross_product</span><span class="o">=</span><span class="n">cross_product</span><span class="p">,</span>
-<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-95" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-95"></a>        <span class="n">column</span><span class="o">=</span><span class="n">column</span><span class="p">,</span>
-<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-96" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-96"></a>        <span class="n">description</span><span class="o">=</span><span class="n">spec_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-97" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-97"></a>    <span class="p">)</span>
+<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-81" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-81"></a>    <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">warnings</span><span class="p">:</span>
+<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-82" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-82"></a>        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-83" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-83"></a>            <span class="s2">"SliceSpec '</span><span class="si">%s</span><span class="s2">': ignoring unknown keys: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">warnings</span><span class="p">)</span>
+<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-84" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-84"></a>        <span class="p">)</span>
+<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-85" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-85"></a>
+<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-86" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-86"></a>    <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
+<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-87" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-87"></a>        <span class="n">name</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span>
+<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-88" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-88"></a>        <span class="n">values</span><span class="o">=</span><span class="n">values</span><span class="p">,</span>
+<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-89" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-89"></a>        <span class="n">cross_product</span><span class="o">=</span><span class="n">cross_product</span><span class="p">,</span>
+<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-90" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-90"></a>        <span class="n">column</span><span class="o">=</span><span class="n">column</span><span class="p">,</span>
+<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-91" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-91"></a>        <span class="n">description</span><span class="o">=</span><span class="n">spec_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+<a id="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-92" name="aitaem.specs.slice.SliceSpec.from_yaml--source--__codelineno-0-92"></a>    <span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -5442,11 +5624,11 @@ read as a file. Otherwise, it is treated as a YAML string.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>aitaem/specs/slice.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#aitaem.specs.slice.SliceSpec.validate--source--__codelineno-0-99"> 99</a></span>
-<span class="normal"><a href="#aitaem.specs.slice.SliceSpec.validate--source--__codelineno-0-100">100</a></span>
-<span class="normal"><a href="#aitaem.specs.slice.SliceSpec.validate--source--__codelineno-0-101">101</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.slice.SliceSpec.validate--source--__codelineno-0-99" name="aitaem.specs.slice.SliceSpec.validate--source--__codelineno-0-99"></a><span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ValidationResult</span><span class="p">:</span>
-<a id="aitaem.specs.slice.SliceSpec.validate--source--__codelineno-0-100" name="aitaem.specs.slice.SliceSpec.validate--source--__codelineno-0-100"></a><span class="w">    </span><span class="sd">"""Validate spec fields and return a ValidationResult (does not raise)."""</span>
-<a id="aitaem.specs.slice.SliceSpec.validate--source--__codelineno-0-101" name="aitaem.specs.slice.SliceSpec.validate--source--__codelineno-0-101"></a>    <span class="k">return</span> <span class="n">validate_slice_spec</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">())</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#aitaem.specs.slice.SliceSpec.validate--source--__codelineno-0-94">94</a></span>
+<span class="normal"><a href="#aitaem.specs.slice.SliceSpec.validate--source--__codelineno-0-95">95</a></span>
+<span class="normal"><a href="#aitaem.specs.slice.SliceSpec.validate--source--__codelineno-0-96">96</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.slice.SliceSpec.validate--source--__codelineno-0-94" name="aitaem.specs.slice.SliceSpec.validate--source--__codelineno-0-94"></a><span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ValidationResult</span><span class="p">:</span>
+<a id="aitaem.specs.slice.SliceSpec.validate--source--__codelineno-0-95" name="aitaem.specs.slice.SliceSpec.validate--source--__codelineno-0-95"></a><span class="w">    </span><span class="sd">"""Validate spec fields and return a ValidationResult (does not raise)."""</span>
+<a id="aitaem.specs.slice.SliceSpec.validate--source--__codelineno-0-96" name="aitaem.specs.slice.SliceSpec.validate--source--__codelineno-0-96"></a>    <span class="k">return</span> <span class="n">validate_slice_spec</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">())</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -5471,11 +5653,11 @@ read as a file. Otherwise, it is treated as a YAML string.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>aitaem/specs/slice.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#aitaem.specs.slice.SliceSpec.to_yaml--source--__codelineno-0-103">103</a></span>
-<span class="normal"><a href="#aitaem.specs.slice.SliceSpec.to_yaml--source--__codelineno-0-104">104</a></span>
-<span class="normal"><a href="#aitaem.specs.slice.SliceSpec.to_yaml--source--__codelineno-0-105">105</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.slice.SliceSpec.to_yaml--source--__codelineno-0-103" name="aitaem.specs.slice.SliceSpec.to_yaml--source--__codelineno-0-103"></a><span class="k">def</span><span class="w"> </span><span class="nf">to_yaml</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<a id="aitaem.specs.slice.SliceSpec.to_yaml--source--__codelineno-0-104" name="aitaem.specs.slice.SliceSpec.to_yaml--source--__codelineno-0-104"></a><span class="w">    </span><span class="sd">"""Serialize to YAML under a top-level 'slice:' key. Does not validate."""</span>
-<a id="aitaem.specs.slice.SliceSpec.to_yaml--source--__codelineno-0-105" name="aitaem.specs.slice.SliceSpec.to_yaml--source--__codelineno-0-105"></a>    <span class="k">return</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_dump</span><span class="p">({</span><span class="s2">"slice"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">()},</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#aitaem.specs.slice.SliceSpec.to_yaml--source--__codelineno-0-98"> 98</a></span>
+<span class="normal"><a href="#aitaem.specs.slice.SliceSpec.to_yaml--source--__codelineno-0-99"> 99</a></span>
+<span class="normal"><a href="#aitaem.specs.slice.SliceSpec.to_yaml--source--__codelineno-0-100">100</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.slice.SliceSpec.to_yaml--source--__codelineno-0-98" name="aitaem.specs.slice.SliceSpec.to_yaml--source--__codelineno-0-98"></a><span class="k">def</span><span class="w"> </span><span class="nf">to_yaml</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<a id="aitaem.specs.slice.SliceSpec.to_yaml--source--__codelineno-0-99" name="aitaem.specs.slice.SliceSpec.to_yaml--source--__codelineno-0-99"></a><span class="w">    </span><span class="sd">"""Serialize to YAML under a top-level 'slice:' key. Does not validate."""</span>
+<a id="aitaem.specs.slice.SliceSpec.to_yaml--source--__codelineno-0-100" name="aitaem.specs.slice.SliceSpec.to_yaml--source--__codelineno-0-100"></a>    <span class="k">return</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_dump</span><span class="p">({</span><span class="s2">"slice"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">()},</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -5663,14 +5845,7 @@ read as a file. Otherwise, it is treated as a YAML string.</p>
 <span class="normal"><a href="#aitaem.specs.segment.SegmentSpec--source--__codelineno-0-107">107</a></span>
 <span class="normal"><a href="#aitaem.specs.segment.SegmentSpec--source--__codelineno-0-108">108</a></span>
 <span class="normal"><a href="#aitaem.specs.segment.SegmentSpec--source--__codelineno-0-109">109</a></span>
-<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec--source--__codelineno-0-110">110</a></span>
-<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec--source--__codelineno-0-111">111</a></span>
-<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec--source--__codelineno-0-112">112</a></span>
-<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec--source--__codelineno-0-113">113</a></span>
-<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec--source--__codelineno-0-114">114</a></span>
-<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec--source--__codelineno-0-115">115</a></span>
-<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec--source--__codelineno-0-116">116</a></span>
-<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec--source--__codelineno-0-117">117</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-28" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-28"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec--source--__codelineno-0-110">110</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-28" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-28"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-29" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-29"></a><span class="k">class</span><span class="w"> </span><span class="nc">SegmentSpec</span><span class="p">:</span>
 <a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-30" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-30"></a>    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
 <a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-31" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-31"></a>    <span class="n">source</span><span class="p">:</span> <span class="nb">str</span>
@@ -5715,51 +5890,44 @@ read as a file. Otherwise, it is treated as a YAML string.</p>
 <a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-70" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-70"></a>        <span class="n">raw_join_keys</span> <span class="o">=</span> <span class="n">spec_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"join_keys"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
 <a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-71" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-71"></a>        <span class="n">join_keys</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">raw_join_keys</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">raw_join_keys</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span> <span class="k">else</span> <span class="p">()</span>
 <a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-72" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-72"></a>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-73" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-73"></a>        <span class="n">unknown_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">spec_dict</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span> <span class="o">-</span> <span class="p">{</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-74" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-74"></a>            <span class="s2">"name"</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-75" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-75"></a>            <span class="s2">"source"</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-76" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-76"></a>            <span class="s2">"entity_id"</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-77" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-77"></a>            <span class="s2">"values"</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-78" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-78"></a>            <span class="s2">"where"</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-79" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-79"></a>            <span class="s2">"description"</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-80" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-80"></a>            <span class="s2">"join_keys"</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-81" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-81"></a>        <span class="p">}</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-82" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-82"></a>        <span class="k">if</span> <span class="n">unknown_fields</span><span class="p">:</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-83" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-83"></a>            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"SegmentSpec '</span><span class="si">%s</span><span class="s2">': ignoring unknown fields: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">unknown_fields</span><span class="p">)</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-84" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-84"></a>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-85" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-85"></a>        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-86" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-86"></a>            <span class="n">name</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-87" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-87"></a>            <span class="n">source</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"source"</span><span class="p">],</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-88" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-88"></a>            <span class="n">entity_id</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"entity_id"</span><span class="p">],</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-89" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-89"></a>            <span class="n">values</span><span class="o">=</span><span class="n">values</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-90" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-90"></a>            <span class="n">column</span><span class="o">=</span><span class="n">column</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-91" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-91"></a>            <span class="n">description</span><span class="o">=</span><span class="n">spec_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-92" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-92"></a>            <span class="n">join_keys</span><span class="o">=</span><span class="n">join_keys</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-93" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-93"></a>        <span class="p">)</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-94" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-94"></a>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-95" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-95"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ValidationResult</span><span class="p">:</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-96" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-96"></a><span class="w">        </span><span class="sd">"""Validate spec fields and return a ValidationResult (does not raise)."""</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-97" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-97"></a>        <span class="k">return</span> <span class="n">validate_segment_spec</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">())</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-98" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-98"></a>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-99" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-99"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">to_yaml</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-100" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-100"></a><span class="w">        </span><span class="sd">"""Serialize to YAML under a top-level 'segment:' key. Does not validate."""</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-101" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-101"></a>        <span class="k">return</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_dump</span><span class="p">({</span><span class="s2">"segment"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">()},</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-102" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-102"></a>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-103" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-103"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_to_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-104" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-104"></a><span class="w">        </span><span class="sd">"""Return the spec as a dict with its YAML keys."""</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-105" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-105"></a>        <span class="n">spec_dict</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-106" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-106"></a>            <span class="s2">"name"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-107" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-107"></a>            <span class="s2">"source"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-108" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-108"></a>            <span class="s2">"entity_id"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">entity_id</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-109" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-109"></a>            <span class="s2">"description"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">description</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-110" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-110"></a>        <span class="p">}</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-111" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-111"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_wildcard</span><span class="p">:</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-112" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-112"></a>            <span class="n">spec_dict</span><span class="p">[</span><span class="s2">"where"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">column</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">column</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">column</span><span class="p">)</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-113" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-113"></a>        <span class="k">else</span><span class="p">:</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-114" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-114"></a>            <span class="n">spec_dict</span><span class="p">[</span><span class="s2">"values"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">v</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"where"</span><span class="p">:</span> <span class="n">v</span><span class="o">.</span><span class="n">where</span><span class="p">}</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">]</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-115" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-115"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">join_keys</span><span class="p">:</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-116" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-116"></a>            <span class="n">spec_dict</span><span class="p">[</span><span class="s2">"join_keys"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">join_keys</span><span class="p">)</span>
-<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-117" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-117"></a>        <span class="k">return</span> <span class="n">spec_dict</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-73" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-73"></a>        <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">warnings</span><span class="p">:</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-74" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-74"></a>            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-75" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-75"></a>                <span class="s2">"SegmentSpec '</span><span class="si">%s</span><span class="s2">': ignoring unknown keys: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">warnings</span><span class="p">)</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-76" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-76"></a>            <span class="p">)</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-77" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-77"></a>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-78" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-78"></a>        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-79" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-79"></a>            <span class="n">name</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-80" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-80"></a>            <span class="n">source</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"source"</span><span class="p">],</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-81" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-81"></a>            <span class="n">entity_id</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"entity_id"</span><span class="p">],</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-82" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-82"></a>            <span class="n">values</span><span class="o">=</span><span class="n">values</span><span class="p">,</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-83" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-83"></a>            <span class="n">column</span><span class="o">=</span><span class="n">column</span><span class="p">,</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-84" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-84"></a>            <span class="n">description</span><span class="o">=</span><span class="n">spec_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-85" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-85"></a>            <span class="n">join_keys</span><span class="o">=</span><span class="n">join_keys</span><span class="p">,</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-86" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-86"></a>        <span class="p">)</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-87" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-87"></a>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-88" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-88"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ValidationResult</span><span class="p">:</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-89" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-89"></a><span class="w">        </span><span class="sd">"""Validate spec fields and return a ValidationResult (does not raise)."""</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-90" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-90"></a>        <span class="k">return</span> <span class="n">validate_segment_spec</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">())</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-91" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-91"></a>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-92" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-92"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">to_yaml</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-93" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-93"></a><span class="w">        </span><span class="sd">"""Serialize to YAML under a top-level 'segment:' key. Does not validate."""</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-94" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-94"></a>        <span class="k">return</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_dump</span><span class="p">({</span><span class="s2">"segment"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">()},</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-95" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-95"></a>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-96" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-96"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_to_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-97" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-97"></a><span class="w">        </span><span class="sd">"""Return the spec as a dict with its YAML keys."""</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-98" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-98"></a>        <span class="n">spec_dict</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-99" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-99"></a>            <span class="s2">"name"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-100" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-100"></a>            <span class="s2">"source"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="p">,</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-101" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-101"></a>            <span class="s2">"entity_id"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">entity_id</span><span class="p">,</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-102" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-102"></a>            <span class="s2">"description"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">description</span><span class="p">,</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-103" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-103"></a>        <span class="p">}</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-104" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-104"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_wildcard</span><span class="p">:</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-105" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-105"></a>            <span class="n">spec_dict</span><span class="p">[</span><span class="s2">"where"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">column</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">column</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">column</span><span class="p">)</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-106" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-106"></a>        <span class="k">else</span><span class="p">:</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-107" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-107"></a>            <span class="n">spec_dict</span><span class="p">[</span><span class="s2">"values"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">v</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"where"</span><span class="p">:</span> <span class="n">v</span><span class="o">.</span><span class="n">where</span><span class="p">}</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">]</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-108" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-108"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">join_keys</span><span class="p">:</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-109" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-109"></a>            <span class="n">spec_dict</span><span class="p">[</span><span class="s2">"join_keys"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">join_keys</span><span class="p">)</span>
+<a id="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-110" name="aitaem.specs.segment.SegmentSpec--source--__codelineno-0-110"></a>        <span class="k">return</span> <span class="n">spec_dict</span>
 </code></pre></div></td></tr></table></div>
               </details>
 
@@ -5899,14 +6067,7 @@ read as a file. Otherwise, it is treated as a YAML string.</p>
 <span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-83">83</a></span>
 <span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-84">84</a></span>
 <span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-85">85</a></span>
-<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-86">86</a></span>
-<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-87">87</a></span>
-<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-88">88</a></span>
-<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-89">89</a></span>
-<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-90">90</a></span>
-<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-91">91</a></span>
-<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-92">92</a></span>
-<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-93">93</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-43" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-43"></a><span class="nd">@classmethod</span>
+<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-86">86</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-43" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-43"></a><span class="nd">@classmethod</span>
 <a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-44" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-44"></a><span class="k">def</span><span class="w"> </span><span class="nf">from_yaml</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">yaml_input</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"SegmentSpec"</span><span class="p">:</span>
 <a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-45" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-45"></a><span class="w">    </span><span class="sd">"""Load and validate a SegmentSpec from a YAML file path or YAML string.</span>
 <a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-46" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-46"></a>
@@ -5936,27 +6097,20 @@ read as a file. Otherwise, it is treated as a YAML string.</p>
 <a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-70" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-70"></a>    <span class="n">raw_join_keys</span> <span class="o">=</span> <span class="n">spec_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"join_keys"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
 <a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-71" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-71"></a>    <span class="n">join_keys</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">raw_join_keys</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">raw_join_keys</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span> <span class="k">else</span> <span class="p">()</span>
 <a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-72" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-72"></a>
-<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-73" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-73"></a>    <span class="n">unknown_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">spec_dict</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span> <span class="o">-</span> <span class="p">{</span>
-<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-74" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-74"></a>        <span class="s2">"name"</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-75" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-75"></a>        <span class="s2">"source"</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-76" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-76"></a>        <span class="s2">"entity_id"</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-77" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-77"></a>        <span class="s2">"values"</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-78" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-78"></a>        <span class="s2">"where"</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-79" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-79"></a>        <span class="s2">"description"</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-80" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-80"></a>        <span class="s2">"join_keys"</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-81" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-81"></a>    <span class="p">}</span>
-<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-82" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-82"></a>    <span class="k">if</span> <span class="n">unknown_fields</span><span class="p">:</span>
-<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-83" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-83"></a>        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"SegmentSpec '</span><span class="si">%s</span><span class="s2">': ignoring unknown fields: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">unknown_fields</span><span class="p">)</span>
-<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-84" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-84"></a>
-<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-85" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-85"></a>    <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
-<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-86" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-86"></a>        <span class="n">name</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span>
-<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-87" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-87"></a>        <span class="n">source</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"source"</span><span class="p">],</span>
-<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-88" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-88"></a>        <span class="n">entity_id</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"entity_id"</span><span class="p">],</span>
-<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-89" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-89"></a>        <span class="n">values</span><span class="o">=</span><span class="n">values</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-90" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-90"></a>        <span class="n">column</span><span class="o">=</span><span class="n">column</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-91" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-91"></a>        <span class="n">description</span><span class="o">=</span><span class="n">spec_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-92" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-92"></a>        <span class="n">join_keys</span><span class="o">=</span><span class="n">join_keys</span><span class="p">,</span>
-<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-93" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-93"></a>    <span class="p">)</span>
+<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-73" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-73"></a>    <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">warnings</span><span class="p">:</span>
+<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-74" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-74"></a>        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-75" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-75"></a>            <span class="s2">"SegmentSpec '</span><span class="si">%s</span><span class="s2">': ignoring unknown keys: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">warnings</span><span class="p">)</span>
+<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-76" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-76"></a>        <span class="p">)</span>
+<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-77" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-77"></a>
+<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-78" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-78"></a>    <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
+<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-79" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-79"></a>        <span class="n">name</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span>
+<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-80" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-80"></a>        <span class="n">source</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"source"</span><span class="p">],</span>
+<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-81" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-81"></a>        <span class="n">entity_id</span><span class="o">=</span><span class="n">spec_dict</span><span class="p">[</span><span class="s2">"entity_id"</span><span class="p">],</span>
+<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-82" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-82"></a>        <span class="n">values</span><span class="o">=</span><span class="n">values</span><span class="p">,</span>
+<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-83" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-83"></a>        <span class="n">column</span><span class="o">=</span><span class="n">column</span><span class="p">,</span>
+<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-84" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-84"></a>        <span class="n">description</span><span class="o">=</span><span class="n">spec_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-85" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-85"></a>        <span class="n">join_keys</span><span class="o">=</span><span class="n">join_keys</span><span class="p">,</span>
+<a id="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-86" name="aitaem.specs.segment.SegmentSpec.from_yaml--source--__codelineno-0-86"></a>    <span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -5981,11 +6135,11 @@ read as a file. Otherwise, it is treated as a YAML string.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>aitaem/specs/segment.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.validate--source--__codelineno-0-95">95</a></span>
-<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.validate--source--__codelineno-0-96">96</a></span>
-<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.validate--source--__codelineno-0-97">97</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.segment.SegmentSpec.validate--source--__codelineno-0-95" name="aitaem.specs.segment.SegmentSpec.validate--source--__codelineno-0-95"></a><span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ValidationResult</span><span class="p">:</span>
-<a id="aitaem.specs.segment.SegmentSpec.validate--source--__codelineno-0-96" name="aitaem.specs.segment.SegmentSpec.validate--source--__codelineno-0-96"></a><span class="w">    </span><span class="sd">"""Validate spec fields and return a ValidationResult (does not raise)."""</span>
-<a id="aitaem.specs.segment.SegmentSpec.validate--source--__codelineno-0-97" name="aitaem.specs.segment.SegmentSpec.validate--source--__codelineno-0-97"></a>    <span class="k">return</span> <span class="n">validate_segment_spec</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">())</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.validate--source--__codelineno-0-88">88</a></span>
+<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.validate--source--__codelineno-0-89">89</a></span>
+<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.validate--source--__codelineno-0-90">90</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.segment.SegmentSpec.validate--source--__codelineno-0-88" name="aitaem.specs.segment.SegmentSpec.validate--source--__codelineno-0-88"></a><span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ValidationResult</span><span class="p">:</span>
+<a id="aitaem.specs.segment.SegmentSpec.validate--source--__codelineno-0-89" name="aitaem.specs.segment.SegmentSpec.validate--source--__codelineno-0-89"></a><span class="w">    </span><span class="sd">"""Validate spec fields and return a ValidationResult (does not raise)."""</span>
+<a id="aitaem.specs.segment.SegmentSpec.validate--source--__codelineno-0-90" name="aitaem.specs.segment.SegmentSpec.validate--source--__codelineno-0-90"></a>    <span class="k">return</span> <span class="n">validate_segment_spec</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">())</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -6010,11 +6164,11 @@ read as a file. Otherwise, it is treated as a YAML string.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>aitaem/specs/segment.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.to_yaml--source--__codelineno-0-99"> 99</a></span>
-<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.to_yaml--source--__codelineno-0-100">100</a></span>
-<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.to_yaml--source--__codelineno-0-101">101</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.segment.SegmentSpec.to_yaml--source--__codelineno-0-99" name="aitaem.specs.segment.SegmentSpec.to_yaml--source--__codelineno-0-99"></a><span class="k">def</span><span class="w"> </span><span class="nf">to_yaml</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<a id="aitaem.specs.segment.SegmentSpec.to_yaml--source--__codelineno-0-100" name="aitaem.specs.segment.SegmentSpec.to_yaml--source--__codelineno-0-100"></a><span class="w">    </span><span class="sd">"""Serialize to YAML under a top-level 'segment:' key. Does not validate."""</span>
-<a id="aitaem.specs.segment.SegmentSpec.to_yaml--source--__codelineno-0-101" name="aitaem.specs.segment.SegmentSpec.to_yaml--source--__codelineno-0-101"></a>    <span class="k">return</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_dump</span><span class="p">({</span><span class="s2">"segment"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">()},</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.to_yaml--source--__codelineno-0-92">92</a></span>
+<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.to_yaml--source--__codelineno-0-93">93</a></span>
+<span class="normal"><a href="#aitaem.specs.segment.SegmentSpec.to_yaml--source--__codelineno-0-94">94</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="aitaem.specs.segment.SegmentSpec.to_yaml--source--__codelineno-0-92" name="aitaem.specs.segment.SegmentSpec.to_yaml--source--__codelineno-0-92"></a><span class="k">def</span><span class="w"> </span><span class="nf">to_yaml</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<a id="aitaem.specs.segment.SegmentSpec.to_yaml--source--__codelineno-0-93" name="aitaem.specs.segment.SegmentSpec.to_yaml--source--__codelineno-0-93"></a><span class="w">    </span><span class="sd">"""Serialize to YAML under a top-level 'segment:' key. Does not validate."""</span>
+<a id="aitaem.specs.segment.SegmentSpec.to_yaml--source--__codelineno-0-94" name="aitaem.specs.segment.SegmentSpec.to_yaml--source--__codelineno-0-94"></a>    <span class="k">return</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_dump</span><span class="p">({</span><span class="s2">"segment"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_dict</span><span class="p">()},</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
