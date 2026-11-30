@@ -235,13 +235,27 @@ class TestSegmentSpecWildcardValidation:
         spec = {**VALID_WILDCARD_SEGMENT, "where": "my region"}
         result = validate_segment_spec(spec)
         assert result.valid is False
-        assert any("plain column identifier" in e.message for e in result.errors)
+        assert any("not a valid SQL identifier" in e.message for e in result.errors)
 
     def test_invalid_column_identifier_in_list_rejected(self):
         spec = {**VALID_WILDCARD_SEGMENT, "where": ["region", "my tier"]}
         result = validate_segment_spec(spec)
         assert result.valid is False
-        assert any("plain column identifier" in e.message for e in result.errors)
+        assert any("not a valid SQL identifier" in e.message for e in result.errors)
+
+    def test_dot_qualified_column_rejected(self):
+        result = validate_segment_spec({**VALID_WILDCARD_SEGMENT, "where": "dim.region"})
+        (error,) = result.errors
+        assert error.field == "where"
+        assert "not a valid SQL identifier" in error.message
+        assert error.suggestion is None
+
+    def test_dot_qualified_column_in_list_rejected(self):
+        spec = {**VALID_WILDCARD_SEGMENT, "where": ["region", "dim.tier"]}
+        result = validate_segment_spec(spec)
+        (error,) = result.errors
+        assert error.field == "where[1]"
+        assert "not a valid SQL identifier" in error.message
 
     def test_duplicate_column_rejected(self):
         spec = {**VALID_WILDCARD_SEGMENT, "where": ["region", "region"]}
@@ -343,6 +357,9 @@ class TestStructuralValidation:
         assert error.field == "name"
         assert "not a valid SQL identifier" in error.message
         assert error.suggestion == "rename to 'total'"
+
+    def test_dot_qualified_wildcard_slice_column_accepted(self):
+        assert validate_slice_spec({"name": "s", "where": "public.campaigns.country"}).valid
 
     def test_surrounding_whitespace_in_column_identifier_rejected(self):
         result = validate_slice_spec({"name": "s", "where": " country "})

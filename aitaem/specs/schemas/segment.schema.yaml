@@ -44,17 +44,18 @@ properties:
   where:
     oneOf:
       - type: string
-        pattern: ^[A-Za-z_][A-Za-z0-9_.]*$
+        pattern: ^[A-Za-z_][A-Za-z0-9_]*$
       - type: array
         minItems: 1
         uniqueItems: true
         items:
           type: string
-          pattern: ^[A-Za-z_][A-Za-z0-9_.]*$
+          pattern: ^[A-Za-z_][A-Za-z0-9_]*$
     description: >-
       Wildcard segment: a DIM-table column, or a list of columns, whose distinct values (or
-      combinations of values, joined by `|`) become the segment values at query time. Plain
-      column identifiers, not repeated, and none equal to `entity_id` or a `join_keys` entry.
+      combinations of values, joined by `|`) become the segment values at query time. Bare
+      column names of the DIM table, without a dot qualifier, not repeated, and none equal to
+      `entity_id` or a `join_keys` entry.
   description:
     type: string
     description: Human-readable description.

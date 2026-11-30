@@ -38,8 +38,9 @@
   the offending key (e.g. `values[0].where`), and structural error messages are reworded.
   Values of the wrong type that were accepted are rejected: identifiers with surrounding
   whitespace (`name: " total "`, which was cached under the unstripped name, and likewise
-  `entity_id`, `join_keys`, and wildcard `where` columns), a non-string `description`, and a
-  non-string `denominator` such as `0` or `false` (breaking).
+  `entity_id`, `join_keys`, and wildcard `where` columns), a non-string `description`, a
+  non-string `denominator` such as `0` or `false`, and dot-qualified wildcard segment `where`
+  columns, which `compute()` looks up by exact name on the DIM table (breaking).
 
 - **Python ≥ 3.11** (breaking). Support for Python 3.10, end of life since October 2026, is
   dropped.

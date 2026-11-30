@@ -132,7 +132,7 @@ def _rule(err: SchemaError) -> tuple[str, str | None, bool]:
             return "must be a non-empty string", None, False
         pattern = str(err.validator_value)
         suggestion = None
-        if pattern == _IDENTIFIER_PATTERN and isinstance(value, str):
+        if pattern == _IDENTIFIER_PATTERN and tuple(err.absolute_path) == ("name",):
             suggestion = f"rename to '{re.sub(r'[^A-Za-z0-9_]', '_', value.strip())}'"
         elif pattern == _SOURCE_PATTERN:
             suggestion = "Use format 'duckdb://path/table' or similar"
