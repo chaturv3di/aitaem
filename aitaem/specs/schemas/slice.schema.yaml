@@ -1,0 +1,70 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: slice
+description: >-
+  A slice: a breakdown dimension applied to the metric's own source table. A leaf slice lists
+  filters (`values`) or names a column whose distinct values are discovered at query time
+  (`where`); a composite slice crosses leaf slices (`cross_product`). Written in YAML under the
+  top-level key `slice:`.
+type: object
+properties:
+  name:
+    type: string
+    pattern: ^[A-Za-z_][A-Za-z0-9_]*$
+    description: >-
+      Unique slice name. A SQL identifier: letters, digits, and underscores, not starting with a
+      digit.
+  values:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      properties:
+        name:
+          type: string
+          pattern: \S
+          description: Label of this slice value. Unique within the slice.
+        where:
+          type: string
+          pattern: \S
+          description: >-
+            SQL WHERE predicate on the metric's source table selecting this value's rows, e.g.
+            `country = 'US'`.
+      required: [name, where]
+    description: Leaf slice with enumerated values, each a `name` and a SQL `where` predicate.
+  cross_product:
+    type: array
+    minItems: 2
+    uniqueItems: true
+    items:
+      type: string
+      pattern: \S
+    description: >-
+      Composite slice: names of two or more leaf slices to cross. Each must be a leaf slice
+      loaded into the same `SpecCache`; composite slices do not nest.
+  where:
+    type: string
+    pattern: ^[A-Za-z_][A-Za-z0-9_.]*$
+    description: >-
+      Wildcard slice: a column of the metric's source table whose distinct values become the
+      slice values at query time. A bare column name, optionally dot-qualified
+      (`schema.table.column`); not a SQL expression.
+  description:
+    type: string
+    description: Human-readable description.
+required: [name]
+oneOf:
+  - required: [values]
+  - required: [cross_product]
+  - required: [where]
+examples:
+  - name: country
+    description: Breakdown by customer country
+    values:
+      - name: US
+        where: country = 'US'
+      - name: Rest of world
+        where: country <> 'US'
+  - name: industry
+    where: industry
+  - name: country_x_industry
+    cross_product: [country, industry]

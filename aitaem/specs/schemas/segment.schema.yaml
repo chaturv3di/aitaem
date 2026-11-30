@@ -1,0 +1,92 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: segment
+description: >-
+  A segment: a breakdown resolved from a dimension (DIM) table joined to the metric's source
+  table on an entity key. It lists filters on the DIM table (`values`) or names DIM-table
+  columns whose distinct values are discovered at query time (`where`). Written in YAML under
+  the top-level key `segment:`.
+type: object
+properties:
+  name:
+    type: string
+    pattern: ^[A-Za-z_][A-Za-z0-9_]*$
+    description: >-
+      Unique segment name. A SQL identifier: letters, digits, and underscores, not starting with
+      a digit.
+  source:
+    type: string
+    pattern: ^(?!://).*://
+    description: URI of the DIM table, with a scheme, e.g. `duckdb://analytics.db/dim_customers`.
+  entity_id:
+    type: string
+    pattern: ^[A-Za-z_][A-Za-z0-9_.]*$
+    description: >-
+      Primary key column of the DIM table, the right-hand side of the join
+      (`_dim.<entity_id>`). A plain column identifier.
+  values:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      properties:
+        name:
+          type: string
+          pattern: \S
+          description: Label of this segment value. Unique within the segment.
+        where:
+          type: string
+          pattern: \S
+          description: >-
+            SQL WHERE predicate on DIM-table columns selecting this value's entities, e.g.
+            `lifetime_value > 1000`. Unqualified columns are qualified with the DIM alias.
+      required: [name, where]
+    description: Enumerated segment, each value a `name` and a SQL `where` predicate.
+  where:
+    oneOf:
+      - type: string
+        pattern: ^[A-Za-z_][A-Za-z0-9_.]*$
+      - type: array
+        minItems: 1
+        uniqueItems: true
+        items:
+          type: string
+          pattern: ^[A-Za-z_][A-Za-z0-9_.]*$
+    description: >-
+      Wildcard segment: a DIM-table column, or a list of columns, whose distinct values (or
+      combinations of values, joined by `|`) become the segment values at query time. Plain
+      column identifiers, not repeated, and none equal to `entity_id` or a `join_keys` entry.
+  description:
+    type: string
+    description: Human-readable description.
+  join_keys:
+    type: array
+    minItems: 1
+    items:
+      type: string
+      pattern: ^[A-Za-z_][A-Za-z0-9_.]*$
+    description: >-
+      Fact-table columns accepted as the join key in `compute()`. When absent, any column is
+      accepted.
+required: [name, source, entity_id]
+oneOf:
+  - required: [values]
+  - required: [where]
+examples:
+  - name: customer_value
+    description: Customers by lifetime value tier
+    source: duckdb://analytics.db/dim_customers
+    entity_id: customer_id
+    values:
+      - name: high_value
+        where: lifetime_value > 1000
+      - name: low_value
+        where: lifetime_value <= 1000
+    join_keys: [buyer_id, seller_id]
+  - name: store_type
+    source: duckdb://retail.db/dim_stores
+    entity_id: store_id
+    where: store_type
+  - name: store_type_region
+    source: duckdb://retail.db/dim_stores
+    entity_id: store_id
+    where: [store_type, region]
