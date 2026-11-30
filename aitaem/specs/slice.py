@@ -78,15 +78,10 @@ class SliceSpec:
                 SliceValue(name=v["name"], where=v["where"]) for v in spec_dict["values"]
             )
 
-        unknown_fields = set(spec_dict.keys()) - {
-            "name",
-            "values",
-            "cross_product",
-            "where",
-            "description",
-        }
-        if unknown_fields:
-            logger.debug("SliceSpec '%s': ignoring unknown fields: %s", name, unknown_fields)
+        if result.warnings:
+            logger.warning(
+                "SliceSpec '%s': ignoring unknown keys: %s", name, ", ".join(result.warnings)
+            )
 
         return cls(
             name=spec_dict["name"],

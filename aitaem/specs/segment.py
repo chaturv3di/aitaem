@@ -70,17 +70,10 @@ class SegmentSpec:
         raw_join_keys = spec_dict.get("join_keys") or []
         join_keys = tuple(raw_join_keys) if isinstance(raw_join_keys, list) else ()
 
-        unknown_fields = set(spec_dict.keys()) - {
-            "name",
-            "source",
-            "entity_id",
-            "values",
-            "where",
-            "description",
-            "join_keys",
-        }
-        if unknown_fields:
-            logger.debug("SegmentSpec '%s': ignoring unknown fields: %s", name, unknown_fields)
+        if result.warnings:
+            logger.warning(
+                "SegmentSpec '%s': ignoring unknown keys: %s", name, ", ".join(result.warnings)
+            )
 
         return cls(
             name=spec_dict["name"],

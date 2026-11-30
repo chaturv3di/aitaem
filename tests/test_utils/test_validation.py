@@ -326,6 +326,12 @@ class TestStructuralValidation:
         assert error.field == "entities[1]"
         assert "must be a string" in error.message
 
+    def test_value_item_not_a_mapping(self):
+        result = validate_slice_spec({"name": "s", "values": ["a"]})
+        (error,) = result.errors
+        assert error.field == "values[0]"
+        assert "must be a mapping" in error.message
+
     def test_missing_required_keys_each_reported(self):
         result = validate_metric_spec({"name": "m"})
         fields = sorted(e.field for e in result.errors)
@@ -456,3 +462,40 @@ class TestStructuralValidation:
         for spec_type in ("metric", "slice", "segment"):
             for pattern in patterns(spec_schema(spec_type)):
                 assert pattern in _PATTERN_RULES, (spec_type, pattern)
+
+
+# ---------------------------------------------------------------------------
+# Unknown keys warn
+# ---------------------------------------------------------------------------
+
+
+class TestUnknownKeyWarnings:
+    def test_top_level_unknown_key(self):
+        result = validate_metric_spec({**VALID_METRIC, "colum": "x"})
+        assert result.valid
+        assert result.warnings == ["colum"]
+
+    def test_nested_unknown_key(self):
+        spec = {**VALID_SLICE, "values": [{"name": "a", "where": "x = 1", "label": "A"}]}
+        result = validate_slice_spec(spec)
+        assert result.valid
+        assert result.warnings == ["values[0].label"]
+
+    def test_unknown_keys_listed_on_an_invalid_spec(self):
+        result = validate_segment_spec({"name": "s", "colum": "x"})
+        assert not result.valid
+        assert result.warnings == ["colum"]
+
+    def test_null_valued_unknown_key_still_listed(self):
+        assert validate_metric_spec({**VALID_METRIC, "colum": None}).warnings == ["colum"]
+
+    @pytest.mark.parametrize(
+        ("validate", "spec"),
+        [
+            (validate_metric_spec, VALID_METRIC),
+            (validate_slice_spec, VALID_SLICE),
+            (validate_segment_spec, VALID_WILDCARD_SEGMENT),
+        ],
+    )
+    def test_no_unknown_keys_no_warnings(self, validate, spec):
+        assert validate(spec).warnings == []

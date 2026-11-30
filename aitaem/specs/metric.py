@@ -7,7 +7,7 @@ Pure parsing/validation layer. No Ibis or database dependencies.
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, fields
+from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
@@ -58,9 +58,10 @@ class MetricSpec:
         entities_raw = spec_dict.get("entities")
         entities = list(entities_raw) if entities_raw else None
 
-        unknown_fields = set(spec_dict.keys()) - {f.name for f in fields(cls)}
-        if unknown_fields:
-            logger.debug("MetricSpec '%s': ignoring unknown fields: %s", name, unknown_fields)
+        if result.warnings:
+            logger.warning(
+                "MetricSpec '%s': ignoring unknown keys: %s", name, ", ".join(result.warnings)
+            )
 
         return cls(
             name=spec_dict["name"],
