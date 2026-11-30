@@ -330,6 +330,38 @@ Here `customer_id` is the PK on `dim_customers`, and the `join_keys` whitelist r
 
 ---
 
+## Schemas
+
+The YAML format of each spec type is defined by a JSON Schema (draft 2020-12) packaged with
+aitaem: `aitaem/specs/schemas/metric.schema.yaml`, `slice.schema.yaml`, and
+`segment.schema.yaml`. A schema describes the mapping under the spec's top-level key
+(`metric:`, `slice:`, `segment:`): its keys, their types, which are required, the structural
+rules (identifier patterns, the `format` values, list lengths, exactly one of `values` /
+`cross_product` / `where`), a `description` of every key, and `examples` of every form.
+
+Read a schema with `spec_schema()`:
+
+```python
+from aitaem.specs import spec_schema
+
+schema = spec_schema("segment")      # "metric", "slice", or "segment"
+schema["required"]                   # ['name', 'source', 'entity_id']
+schema["properties"]["where"]["description"]
+```
+
+`spec_schema()` returns a copy, so changing it does not affect validation.
+
+Validation checks a spec's structure against its schema, then checks in code the rules a schema
+cannot express, which the schema's descriptions state in words: SQL syntax, an aggregate call in
+`numerator` and `denominator`, unique names in `values`, and wildcard segment columns distinct
+from `entity_id` and `join_keys`. A key whose value is `null` counts as absent.
+
+Keys the schema does not define, at any level (e.g. `colum`, or `label` inside a `values` item),
+do not make a spec invalid: `ValidationResult.warnings` lists them, and `from_yaml` logs them as a
+warning and ignores them.
+
+---
+
 ## Column introspection
 
 After loading a spec you can inspect every column it references without needing a warehouse

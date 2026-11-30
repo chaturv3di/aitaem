@@ -48,6 +48,14 @@ enforced **per spec type** — a metric and a slice may share a name without con
 
 ---
 
+## spec_schema
+
+The JSON Schema of each spec type's YAML format; see [Schemas](../user-guide/specs.md#schemas).
+
+::: aitaem.specs.schema.spec_schema
+
+---
+
 ## ValidationResult
 
 `ValidationResult` is returned by `MetricSpec.validate()`, `SliceSpec.validate()`,
@@ -59,6 +67,10 @@ enforced **per spec type** — a metric and a slice may share a name without con
 | `valid` | `bool` | `True` if the spec passed all validation checks |
 | `errors` | `list[ValidationError]` | List of validation errors (empty when valid) |
 | `referenced_columns` | `dict[str, list[str]] \| None` | Column map — see below |
+| `warnings` | `list[str]` | Keys absent from the spec's schema, at any level (e.g. `"colum"`, `"values[0].label"`). They do not make the spec invalid; `from_yaml` logs and ignores them |
+
+Each `ValidationError` has a `field`, the path of the offending key (e.g. `"values[0].where"`),
+a `message`, and an optional `suggestion`.
 
 ### `referenced_columns`
 

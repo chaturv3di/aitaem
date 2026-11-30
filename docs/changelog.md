@@ -24,8 +24,22 @@
 - **`RunTrace.runs`** (`AgentRun`): every run of a turn, with its tool calls and its own usage,
   cache reads and writes included.
 - **`examples/01_aitaem_agent_example.py`** and the "Tool Groups" docs page.
+- **Spec schemas.** The YAML format of metric, slice, and segment specs is defined by packaged
+  JSON Schemas (draft 2020-12) in `aitaem/specs/schemas/`, with a description of every key and
+  examples of every form. **`spec_schema(spec_type)`** (`aitaem.specs`) returns one as a dict.
+- **`ValidationResult.warnings`** lists keys a spec carries that its schema does not define, at
+  any level. `from_yaml` logs them at warning level (previously debug) and ignores them, as
+  before.
+- **New core dependency: `jsonschema>=4.18`.**
 
 ### Changed
+
+- **Spec structure is validated against the schemas.** `ValidationError.field` is the path of
+  the offending key (e.g. `values[0].where`), and structural error messages are reworded.
+  Values of the wrong type that were accepted are rejected: identifiers with surrounding
+  whitespace (`name: " total "`, which was cached under the unstripped name, and likewise
+  `entity_id`, `join_keys`, and wildcard `where` columns), a non-string `description`, and a
+  non-string `denominator` such as `0` or `false` (breaking).
 
 - **Python ≥ 3.11** (breaking). Support for Python 3.10, end of life since October 2026, is
   dropped.

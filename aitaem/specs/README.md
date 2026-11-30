@@ -88,6 +88,13 @@ df = mc.compute('ctr', slices='geography', segments='premium')
 
 ## YAML Schemas
 
+Each spec type's format is defined by a packaged JSON Schema (draft 2020-12):
+`aitaem/specs/schemas/{metric,slice,segment}.schema.yaml`, read with `spec_schema()`. A schema
+describes the mapping under the top-level key: keys, types, required keys, structural rules, a
+description of every key, and examples. Validation checks structure against it; SQL syntax,
+aggregate calls, unique value names, and wildcard segment columns are checked in code. Keys the
+schema does not define are listed in `ValidationResult.warnings` and ignored by `from_yaml`.
+
 ### MetricSpec
 
 ```yaml
@@ -429,6 +436,14 @@ Evict all cached specs.
 **`cache.save(metric_dir=None, slice_dir=None, segment_dir=None) -> None`**
 
 Write each spec to `<dir>/<name>.yaml` and delete the directory's other `*.yaml`/`*.yml` files, so each directory mirrors the cache. `None` skips that spec type. Directories can be local or fsspec URLs. Validates every spec before writing or deleting anything; raises `SpecValidationError` for an invalid spec and `FileExistsError` for a file whose name differs from `<name>.yaml` only in case.
+
+---
+
+### spec_schema
+
+**`spec_schema(spec_type: Literal["metric", "slice", "segment"]) -> dict`**
+
+Returns a copy of the spec type's JSON Schema. Raises `ValueError` for an unknown spec type.
 
 ---
 
