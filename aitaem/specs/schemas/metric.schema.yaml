@@ -1,0 +1,73 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: metric
+description: >-
+  A metric: one measurable quantity computed from a source table. Written in YAML under the
+  top-level key `metric:`.
+type: object
+properties:
+  name:
+    type: string
+    pattern: ^[A-Za-z_][A-Za-z0-9_]*$
+    description: >-
+      Unique metric name, used in `MetricCompute.compute()`. A SQL identifier: letters, digits,
+      and underscores, not starting with a digit.
+  source:
+    type: string
+    pattern: ^(?!://).*://
+    description: >-
+      URI of the source table, with a scheme, e.g. `duckdb://analytics.db/orders` or
+      `bigquery://project/dataset/table`.
+  numerator:
+    type: string
+    pattern: \S
+    description: >-
+      SQL expression containing an aggregate call: SUM, AVG, COUNT, MIN, MAX, e.g.
+      `SUM(revenue)` or `COUNT(*)`. The aggregation is read from the expression; there is no
+      separate aggregation key.
+  timestamp_col:
+    type: string
+    pattern: \S
+    description: Date or timestamp column of the source table, used for `time_window` filtering.
+  description:
+    type: string
+    description: Human-readable description.
+  denominator:
+    type: string
+    pattern: ^$|\S
+    description: >-
+      SQL expression containing an aggregate call: SUM, AVG, COUNT, MIN, MAX. When set, the
+      metric is `numerator / denominator` (a ratio). An empty string means no denominator.
+  entities:
+    type: array
+    minItems: 1
+    items:
+      type: string
+      pattern: \S
+    description: >-
+      Entity columns of the source table the metric can be disaggregated by with `by_entity`,
+      e.g. `[user_id, device_id]`.
+  format:
+    type: string
+    anyOf:
+      - enum: [absolute, currency, percentage, ratio]
+      - pattern: ^currency:[A-Z]{3}$
+    description: >-
+      How consumers interpret the value; does not affect computation. `percentage`: a proportion
+      as a decimal (0.42 for 42%); `absolute`: a plain count or sum; `ratio`: a dimensionless
+      ratio; `currency`: money in an unspecified or mixed currency; `currency:<CODE>`: money in
+      one ISO 4217 currency, `<CODE>` 3 uppercase letters (e.g. `currency:USD`).
+required: [name, source, numerator, timestamp_col]
+examples:
+  - name: total_revenue
+    source: duckdb://analytics.db/orders
+    numerator: SUM(revenue)
+    timestamp_col: order_date
+    format: currency:USD
+  - name: ctr
+    description: Click-through rate, clicks per impression
+    source: duckdb://analytics.db/ad_events
+    numerator: SUM(clicks)
+    denominator: SUM(impressions)
+    timestamp_col: event_date
+    entities: [campaign_id, user_id]
+    format: percentage

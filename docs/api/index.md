@@ -61,6 +61,12 @@ All exceptions inherit from `AitaemError` and are importable from `aitaem`.
 | `SpecValidationError` | A YAML spec fails validation or a duplicate spec name is loaded |
 | `SpecNotFoundError` | A named spec is not in the cache |
 
+## Spec Functions
+
+| Function | Module | Purpose |
+|----------|--------|---------|
+| [`spec_schema`](specs.md#aitaem.specs.schema.spec_schema) | `aitaem.specs` | The JSON Schema of a spec type's YAML format |
+
 ## Helpers Overview
 
 | Function | Module | Purpose |

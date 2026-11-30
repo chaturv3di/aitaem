@@ -306,7 +306,7 @@ The `<join_key>` is resolved at `compute()` time — see [`segments` parameter](
 | `source` | Yes | URI of the DIM table to join |
 | `entity_id` | Yes | Primary key column on the DIM table. Used as the right-hand side of the JOIN ON condition (`_dim.<entity_id>`). |
 | `values` | One of `values`/`where` | List of `{name, where}` filter definitions against DIM table columns (enumerated segment) |
-| `where` | One of `values`/`where` | A DIM-table column name, or a list of column names, to auto-discover segments from (wildcard segment). Each entry must be a plain column identifier, must not repeat, and must not equal `entity_id` or a `join_keys` entry. Mutually exclusive with `values`. |
+| `where` | One of `values`/`where` | A DIM-table column name, or a list of column names, to auto-discover segments from (wildcard segment). Each entry must be a bare column name without a dot qualifier, must not repeat, and must not equal `entity_id` or a `join_keys` entry. Mutually exclusive with `values`. |
 | `join_keys` | No | Whitelist of fact-table FK columns accepted as join keys. When non-empty, the join key supplied in `compute()` must be in this list. When empty (default), any column name is accepted. |
 | `description` | No | Human-readable description |
 
@@ -327,6 +327,38 @@ segment:
 ```
 
 Here `customer_id` is the PK on `dim_customers`, and the `join_keys` whitelist restricts the caller to `buyer_id` or `seller_id` as the fact-table FK. At compute time you specify which one applies to the query (see [`segments` parameter](computing-metrics.md#segments)).
+
+---
+
+## Schemas
+
+The YAML format of each spec type is defined by a JSON Schema (draft 2020-12) packaged with
+aitaem: `aitaem/specs/schemas/metric.schema.yaml`, `slice.schema.yaml`, and
+`segment.schema.yaml`. A schema describes the mapping under the spec's top-level key
+(`metric:`, `slice:`, `segment:`): its keys, their types, which are required, the structural
+rules (identifier patterns, the `format` values, list lengths, exactly one of `values` /
+`cross_product` / `where`), a `description` of every key, and `examples` of every form.
+
+Read a schema with `spec_schema()`:
+
+```python
+from aitaem.specs import spec_schema
+
+schema = spec_schema("segment")      # "metric", "slice", or "segment"
+schema["required"]                   # ['name', 'source', 'entity_id']
+schema["properties"]["where"]["description"]
+```
+
+`spec_schema()` returns a copy, so changing it does not affect validation.
+
+Validation checks a spec's structure against its schema, then checks in code the rules a schema
+cannot express, which the schema's descriptions state in words: SQL syntax, an aggregate call in
+`numerator` and `denominator`, unique names in `values`, and wildcard segment columns distinct
+from `entity_id` and `join_keys`. A key whose value is `null` counts as absent.
+
+Keys the schema does not define, at any level (e.g. `colum`, or `label` inside a `values` item),
+do not make a spec invalid: `ValidationResult.warnings` lists them, and `from_yaml` logs them as a
+warning and ignores them.
 
 ---
 

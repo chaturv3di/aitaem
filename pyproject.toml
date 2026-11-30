@@ -32,6 +32,7 @@ dependencies = [
     # QueryExecutor.execute() calls. Lift once ibis supports sqlglot >= 30.18.
     "sqlglot>=25.0.0,<30.18",
     "fsspec>=2022.5.0",
+    "jsonschema>=4.18",
 ]
 
 [project.optional-dependencies]
